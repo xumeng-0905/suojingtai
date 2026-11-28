@@ -1,0 +1,11 @@
+# 统一换行符，避免 Windows / macOS 两边 diff 全是噪音
+* text=auto eol=lf
+
+# Windows 批处理必须保留 CRLF，否则双击不执行
+*.bat text eol=crlf
+
+# 图片按二进制处理
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.7z binary
