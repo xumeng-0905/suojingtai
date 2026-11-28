@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>出片台 · 图生视频</title>
+<style>
+:root{
+  --bg:#F7F6F2; --card:#FFFFFF; --ink:#1F1E1C; --mut:#77736B; --line:#E2DFD6;
+  --acc:#1F5E4F; --acc2:#EAF1EE; --warn:#8A5A00; --warnbg:#FAEEDA; --bad:#A32D2D; --badbg:#FCEBEB;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:23px;margin:0 0 5px;font-weight:600}
+h1 small{font-size:12.5px;color:var(--mut);font-weight:400;margin-left:8px}
+a{color:var(--acc)}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 19px;margin-bottom:16px}
+.card h4{margin:0 0 10px;font-size:15.5px;font-weight:600}
+textarea,select,input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:14px/1.7 inherit;background:#fff;color:var(--ink)}
+textarea{min-height:160px;resize:vertical}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 17px;font-size:14px;font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.cost{background:#8F5A12}
+.btn.cost.ghost{background:#FBF3E2;color:#7A4E10;border:1px solid #E6CFA4}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;background:var(--acc2);color:#215043;border-radius:6px;padding:2.5px 8px;font-size:12px;font-weight:500}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.status{font-size:13px;color:var(--mut);margin-top:9px;min-height:19px}
+.refs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ref{position:relative;width:92px}
+.ref img{width:92px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.ref .x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--bad);cursor:pointer;font-size:12px;line-height:18px;text-align:center}
+.ref .nm{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aud{display:flex;align-items:center;gap:6px;background:#FBFAF7;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;margin-top:6px}
+.aud .x{color:var(--bad);cursor:pointer}
+.atmenu{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px;display:none;flex-wrap:wrap;gap:8px}
+.atmenu .it{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12.5px;background:#FBFAF7}
+.atmenu .it:hover{border-color:var(--acc);background:var(--acc2)}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.task{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.65}
+.task video{width:100%;border-radius:8px;display:block;background:#000}
+.task .p{color:var(--mut);font-size:12.5px;margin:5px 0;max-height:48px;overflow:hidden}
+label.filebtn{display:inline-block;background:transparent;color:var(--acc);border:1px solid var(--acc);border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer}
+.hint{font-size:12.8px;color:var(--mut);line-height:1.7;margin-bottom:10px}
+.editout{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.eo{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px}
+.eo img{width:100%;border-radius:8px;display:block}
+.eo a{color:var(--acc);margin-right:12px;text-decoration:none;font-size:12.5px}
+.costhint{font-size:12.8px;color:#7A4E10;background:#FBF3E2;border:1px solid #EBD8B4;border-radius:8px;padding:8px 11px;margin-top:10px;line-height:1.65}
+.costhint b{font-size:14px}
+.qbar{display:none;background:var(--acc2);border:1px solid #CFE0DA;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:2}
+.qbar b{font-size:13.5px}
+.qchip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:20px;padding:2px 11px;margin:0 3px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.qchip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.qbar .status{display:inline;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>出片台 <small>图生视频 · 多图音频参考 · 多路并发</small></h1>
+  <div class="sub">传参考图和音频，写清动作，提交即入队；可以连着提多条，并行跑，跑完在这里直接看。<a href="/">← 回锁镜台</a></div>
+
+  <div class="card">
+    <h4>1 · 参考素材</h4>
+    <div class="row">
+      <label class="filebtn">＋ 图片（可多选）<input type="file" id="imgFiles" accept="image/*" multiple style="display:none"></label>
+      <label class="filebtn">＋ 音频（可多选）<input type="file" id="audFiles" accept="audio/*" multiple style="display:none"></label>
+      <span class="status" id="st0" style="margin:0"></span>
+    </div>
+    <div class="refs" id="imgRefs"></div>
+    <div id="audList"></div>
+    <div class="status">图片上传后自动克隆成公网地址（首图＝起始帧，多张＝多张参考图；上游若报错就只留一张）。音频可以当<b>音色样本</b>（3-10 秒干净人声、无混响无 BGM），挂上之后这一镜会照这个音色说话；上传音频需要站点文件令牌，没有令牌时会提示，不影响图片出片。
+      <br><b>有台词的镜，首帧尽量挑嘴闭着的那一帧</b>——首帧张着嘴，模型会顺着这张嘴一直演下去。不挂图也能出，纯文字出片会慢一点、脸不固定。</div>
+  </div>
+
+  <div class="card">
+    <h4>2 · 写动作（这一镜要发生什么）</h4>
+    <div class="qbar" id="queueBar"></div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" data-pre="固定机位，镜头完全不动、不切换、不推拉。">固定机位</button>
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" data-pre="低机位跟拍，镜头只跟随人物平移，不切换。">跟拍</button>
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" data-pre="镜头缓慢推近，不切换。">缓推</button>
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" data-pre="这一镜人物在开口讲话，嘴在动，嘴唇有清楚的张合，口型跟着台词走，说话时脸上有反应。">人物开口</button>
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" data-pre="这一镜不出声，嘴不动。">不出声</button>
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" data-pre="环境声：">环境声</button>
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" data-pre="不要音乐，不要人声，不要台词，不要字幕。">禁BGM</button>
+    </div>
+    <textarea id="prompt" placeholder="例：@图2 的粉包放在 @图1 的床沿上。固定机位，全景。她把木门完全推开，侧身跨出门槛走进巷子。环境声：门轴吱呀。不要音乐，不要字幕。输入 @ 可弹出引用候选"></textarea>
+    <div id="atMenu" class="atmenu"></div>
+    <div class="row" style="margin-top:10px">
+      <label style="font-size:13px;color:var(--mut)">时长</label>
+      <select id="dur" style="width:auto"><option value="5">5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option><option value="10">10 秒（最多两个动作）</option></select>
+      <label style="font-size:13px;color:var(--mut);margin-left:6px">抽卡</label>
+      <select id="takes" style="width:auto"><option value="1">1 版</option><option value="2">2 版</option><option value="4">4 版（同时提交）</option></select>
+      <label style="font-size:13px;color:var(--mut);margin-left:6px">模型</label>
+      <select id="vmodel" style="width:auto"></select>
+      <label style="font-size:13px;color:var(--mut);margin-left:6px">分辨率</label>
+      <select id="vres" style="width:auto">
+        <option value="480p">480p 试镜</option>
+        <option value="720p" selected>720p 定稿</option>
+      </select>
+      <button class="btn ghost" id="btnAt" style="padding:8px 12px">@ 引用</button>
+      <button class="btn cost" id="go">提交出片</button>
+    </div>
+    <div class="costhint" id="costHint"></div>
+    <div class="status" id="st1"></div>
+  </div>
+
+  <div class="card">
+    <h4>3 · 图生图（改图 / 换背景 / 补人补物）</h4>
+    <div class="hint">底图用上面 1. 参考素材 里传的图：第一张是主图，多张会一起当参考。写清楚要改什么，也写清楚<b>不要动什么</b>——只写要改的地方，模型会连脸和手一起重画。</div>
+    <textarea id="editPrompt" style="min-height:110px" placeholder="例：背景换成皖南清晨的院子，白墙黑瓦、青石板地、天井斜射的晨光；人物的姿态、衣服褶皱、脸和手保持原样不动。写实纪实，无文字无水印。"></textarea>
+    <div class="row" style="margin-top:10px">
+      <label style="font-size:13px;color:var(--mut)">尺寸</label>
+      <select id="editSize" style="width:auto"><option value="1536x1024">横 3:2</option><option value="1024x1536">竖 2:3</option><option value="1024x1024">方 1:1</option></select>
+      <label style="font-size:13px;color:var(--mut);margin-left:6px">张数</label>
+      <select id="editN" style="width:auto"><option value="1">1 张</option><option value="2">2 张</option><option value="4">4 张</option></select>
+      <button class="btn cost" id="btnEdit">出图</button>
+    </div>
+    <div class="status" id="stE"></div>
+    <div class="editout" id="editOut"></div>
+  </div>
+
+  <div class="card">
+    <h4>任务（<span id="cnt">0</span>）<span style="font-size:12px;color:var(--mut);font-weight:400;margin-left:8px">提交后自动轮询，成功的直接在这里播放</span></h4>
+    <div class="tasks" id="tasks"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const IMGS = [];   // {name, url, localSrc}
+const AUDS = [];   // {name, url, pending, error}
+const TASKS = [];
+
+/* ---- 工作台送来的送片队列。同源，走 localStorage，不联网。
+   队列里存的是已经拼好的整条提示词：画面、禁止、谁在开口、台词、音色、环境音、锚点。 ---- */
+const QKEY = 'v4:queue';
+let CUR_NO = null;
+function readQueue() { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch (e) { return []; } }
+function writeQueue(q) { localStorage.setItem(QKEY, JSON.stringify(q)); }
+function nearestDur(d) { return [5, 6, 8, 10].reduce((a, b) => Math.abs(b - d) < Math.abs(a - d) ? b : a, 5); }
+
+window.loadShot = no => {
+  const it = readQueue().find(x => String(x.no) === String(no));
+  if (!it) return;
+  CUR_NO = it.no;
+  $('#prompt').value = it.prompt;
+  $('#dur').value = String(nearestDur(Number(it.dur) || 5));
+  renderQueue();
+  updateCost();
+  $('#prompt').focus();
+};
+window.dropShot = no => {
+  writeQueue(readQueue().filter(x => String(x.no) !== String(no)));
+  if (String(CUR_NO) === String(no)) CUR_NO = null;
+  renderQueue();
+};
+function renderQueue() {
+  const bar = $('#queueBar');
+  const q = readQueue();
+  if (!q.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  bar.style.display = 'block';
+  bar.innerHTML = `<b>待出片 ${q.length} 镜</b>　工作台送来的，台词、口型、音色都已经写在提示词里
+    <div style="margin-top:2px">${q.map(x => `<span class="qchip${String(x.no) === String(CUR_NO) ? ' on' : ''}" onclick="loadShot('${esc(x.no)}')">${esc(x.no)}</span>`).join('')}</div>
+    <div style="margin-top:2px">
+      <button class="btn ghost" style="padding:5px 11px;font-size:12px" onclick="loadShot('${esc(q[0].no)}')">取 ${esc(q[0].no)}</button>
+      <button class="btn ghost" style="padding:5px 11px;font-size:12px" onclick="dropShot('${esc(q[0].no)}')">已出，划掉</button>
+      <span class="status">取下来只填字，不花钱；字要自己过一遍再提交。图得自己挂。</span>
+    </div>`;
+}
+
+const toDataUrl = f => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+const fileOf = sel => Array.from($(sel).files || []);
+
+/* ---- 图片上传 → 克隆公网 ---- */
+$('#imgFiles').onchange = async e => {
+  const files = fileOf('#imgFiles');
+  e.target.value = '';
+  for (const f of files) {
+    const st = $('#st0');
+    st.textContent = '正在克隆「' + f.name + '」…';
+    try {
+      const dataUrl = await toDataUrl(f);
+      const r = await fetch('/api/clone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataUrl }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || r.status);
+      IMGS.push({ name: f.name, url: d.url, localSrc: URL.createObjectURL(f), data: dataUrl });
+      renderRefs();
+    } catch (err) { st.textContent = '「' + f.name + '」克隆失败：' + err.message; return; }
+  }
+  st.textContent = '图片就绪';
+};
+
+/* ---- 音频上传 ---- */
+$('#audFiles').onchange = async e => {
+  const files = fileOf('#audFiles');
+  e.target.value = '';
+  for (const f of files) {
+    const item = { name: f.name, url: '', pending: true };
+    AUDS.push(item);
+    renderRefs();
+    const st = $('#st0');
+    st.textContent = '正在上传音频「' + f.name + '」…';
+    try {
+      const dataUrl = await toDataUrl(f);
+      const r = await fetch('/api/upload-audio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataUrl, name: f.name }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || r.status);
+      item.url = d.url; item.pending = false;
+      st.textContent = '音频「' + f.name + '」已挂参考';
+    } catch (err) {
+      item.pending = false; item.error = err.message;
+      st.textContent = '音频「' + f.name + '」上传失败：' + err.message;
+    }
+    renderRefs();
+  }
+};
+
+function renderRefs() {
+  $('#imgRefs').innerHTML = IMGS.map((im, i) => `
+    <div class="ref"><img src="${esc(im.localSrc)}" alt=""><button class="x" onclick="delImg(${i})">×</button><div class="nm">@图${i + 1}${i === 0 ? '·首帧' : ''}</div></div>`).join('');
+  $('#audList').innerHTML = AUDS.map((a, i) => `
+    <div class="aud">♪ <b>@音频${i + 1}：${esc(a.name)}</b>${a.pending ? '<span class="tag warn">上传中</span>' : (a.url ? '<span class="tag">已挂参考</span>' : '<span class="tag bad">未挂上：' + esc(a.error || '') + '</span>')}<span class="x" onclick="delAud(${i})">移除</span></div>`).join('');
+}
+window.delImg = i => { IMGS.splice(i, 1); renderRefs(); };
+window.delAud = i => { AUDS.splice(i, 1); renderRefs(); };
+renderRefs();
+
+/* ---- 快捷前缀 ---- */
+document.querySelectorAll('[data-pre]').forEach(b => b.onclick = () => { $('#prompt').value = b.dataset.pre + $('#prompt').value; $('#prompt').focus(); });
+
+/* ---- @ 引用（即梦同款：打 @ 弹候选，选中插入 @图N / @音频N） ---- */
+let atOpen = false;
+function closeAt() { $('#atMenu').style.display = 'none'; atOpen = false; }
+function openAt() {
+  const items = [
+    ...IMGS.map((x, i) => ({ t: '@图' + (i + 1), sub: x.name })),
+    ...AUDS.filter(a => a.url).map((x, i) => ({ t: '@音频' + (i + 1), sub: x.name }))
+  ];
+  $('#atMenu').innerHTML = items.length
+    ? items.map(x => `<div class="it" data-t="${esc(x.t)}" title="${esc(x.sub || '')}">${esc(x.t)}</div>`).join('')
+    : '<div class="status" style="margin:0">还没有参考素材，先上传图片或音频</div>';
+  $('#atMenu').style.display = 'flex';
+  atOpen = true;
+  document.querySelectorAll('#atMenu .it').forEach(el => el.onclick = () => insertAt(el.dataset.t));
+}
+function insertAt(tok) {
+  const t = $('#prompt');
+  const pos = t.selectionStart;
+  let v = t.value;
+  if (v[pos - 1] === '@') v = v.slice(0, pos - 1) + tok + v.slice(pos);   // 刚打的 @ 替换成完整引用
+  else v = v.slice(0, pos) + tok + v.slice(pos);
+  t.value = v;
+  const np = pos - 1 + tok.length;
+  t.setSelectionRange(np, np);
+  closeAt();
+  t.focus();
+}
+$('#prompt').addEventListener('input', e => {
+  const pos = e.target.selectionStart;
+  if (pos > 0 && e.target.value[pos - 1] === '@') openAt();
+});
+$('#prompt').addEventListener('keydown', e => { if (e.key === 'Escape' && atOpen) closeAt(); });
+$('#btnAt').onclick = openAt;
+document.addEventListener('click', e => {
+  if (atOpen && !$('#atMenu').contains(e.target) && e.target !== $('#prompt') && !$('#btnAt').contains(e.target)) closeAt();
+});
+
+/* ---- 模型选择与价格估算 ---- */
+let VMODELS = [], VDEF = '', VBASE = 108900;
+function curModel() {
+  return VMODELS.find(m => m.id === $('#vmodel').value) || VMODELS.find(m => m.id === VDEF) || null;
+}
+function updateCost() {
+  const m = curModel();
+  const dur = Number($('#dur').value) || 5;
+  const n = Number($('#takes').value) || 1;
+  if (!m) { $('#costHint').textContent = '模型列表没读到，先按默认模型出片。'; return; }
+  const one = Math.round(m.tokens5s * dur / 5);
+  const diff = Math.round((m.tokens5s / VBASE - 1) * 100);
+  const cmp = Math.abs(diff) < 1 ? '与基准同价' : (diff < 0 ? `比基准省 ${-diff}%` : `比基准贵 ${diff}%`);
+  $('#costHint').innerHTML = `这一条约 <b>${one.toLocaleString()}</b> tokens`
+    + (n > 1 ? `，抽 ${n} 版共 <b>${(one * n).toLocaleString()}</b>。` : '。')
+    + `${esc(m.label)}（倍率 ${m.ratio.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}，${cmp}），${esc(m.note || '')}`
+    + `<br>按倍率折算的估算值，站点不给每条的实扣数，以额度页为准。`
+    + ($('#vres').value === '480p'
+      ? '480p 出来是 864×496，只够看构图和表演，别拿去成片。这个估算按 720p 的倍率算，480p 实扣应该更低，但低多少站上不报，以额度页为准。'
+      : '1080p 这个站不接，写上去直接报错，所以只到 720p。');
+}
+
+$('#vres').onchange = updateCost;
+function loadModels() {
+  fetch('/api/video/models').then(r => r.json()).then(d => {
+    VMODELS = d.models || [];
+    VDEF = d.defaultId || '';
+    VBASE = (d.base && d.base.tokens5s) || VBASE;
+    const keep = localStorage.getItem('v4:vmodel');
+    const pick = VMODELS.some(m => m.id === keep) ? keep : VDEF;
+    $('#vmodel').innerHTML = VMODELS.map(m =>
+      `<option value="${esc(m.id)}"${m.id === pick ? ' selected' : ''}>${esc(m.label)}</option>`).join('');
+    updateCost();
+  }).catch(() => { $('#costHint').textContent = '模型列表没读到，先按默认模型出片。'; });
+}
+loadModels();
+$('#dur').onchange = updateCost;
+$('#takes').onchange = updateCost;
+$('#vmodel').onchange = () => { localStorage.setItem('v4:vmodel', $('#vmodel').value); updateCost(); };
+
+/* ---- 提交 ---- */
+$('#go').onclick = async () => {
+  const prompt = $('#prompt').value.trim();
+  if (!IMGS.length) return $('#st1').textContent = '至少传一张图片当起始帧';
+  if (!prompt) return $('#st1').textContent = '写一下这一镜要发生什么';
+  const n = Number($('#takes').value) || 1;
+  const gid = 'g' + Date.now();
+  const mid = $('#vmodel').value;
+  const mlabel = (curModel() || {}).label || mid;
+  $('#st1').textContent = n > 1 ? `提交 ${n} 版…` : '提交中…';
+  let ok = 0;
+  const curNo = CUR_NO;
+  for (let k = 1; k <= n; k++) {
+    try {
+      const r = await fetch('/api/video', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        prompt,
+        imageUrls: IMGS.map(x => x.url),
+        audioUrls: AUDS.filter(a => a.url).map(a => a.url),
+        duration: Number($('#dur').value),
+        model: mid,
+        resolution: $('#vres').value
+      }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || r.status);
+      TASKS.unshift({ id: d.taskId, prompt, dur: $('#dur').value, model: mlabel, res: $('#vres').value, status: 'running', gid, take: n > 1 ? k : 0, of: n });
+      ok++;
+      render();
+    } catch (e) {
+      $('#st1').textContent = `第 ${k} 版失败：${e.message}`;
+    }
+  }
+  if (ok) $('#st1').textContent = n > 1 ? `已提交 ${ok}/${n} 版（${mlabel}），同时跑，出来挑一条` : `已入队（${mlabel}），可以接着提下一条`;
+  if (ok && curNo) { dropShot(curNo); $('#st1').textContent += `｜${curNo} 已从待出片队列划掉`; }
+};
+
+/* ---- 图生图 ---- */
+$('#btnEdit').onclick = async () => {
+  const prompt = $('#editPrompt').value.trim();
+  if (!prompt) return $('#stE').textContent = '写一句要改成什么';
+  const imgs = IMGS.filter(x => x.data).map(x => x.data);
+  if (!imgs.length) return $('#stE').textContent = '底图还没传：先在 1. 参考素材 里加图（它会同时用作视频首帧和改图底图）';
+  $('#stE').textContent = '出图中…';
+  $('#editOut').innerHTML = '';
+  try {
+    const r = await fetch('/api/edit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ images: imgs, prompt, size: $('#editSize').value, n: Number($('#editN').value) })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    $('#editOut').innerHTML = d.urls.map((u, i) => `
+      <div class="eo">
+        <img src="${esc(u)}" alt="">
+        <div style="margin-top:7px">
+          <a href="${esc(u)}" target="_blank" rel="noreferrer">看原图</a>
+          <a href="#" onclick="useAsRef('${esc(u)}',${i});return false;">设为首帧</a>
+          <a href="#" onclick="copyUrl('${esc(u)}');return false;">复制链接</a>
+        </div>
+      </div>`).join('');
+    $('#stE').textContent = `出好 ${d.urls.length} 张。满意的点「设为首帧」，接着去上面出视频。`;
+  } catch (e) { $('#stE').textContent = '失败：' + e.message; }
+};
+
+window.useAsRef = (u, i) => {
+  IMGS.unshift({ name: '改图' + (i + 1), url: u, localSrc: u, data: '' });
+  renderRefs();
+  $('#st0').textContent = '已把这张设为首帧，可以去 2. 写动作';
+};
+window.copyUrl = u => {
+  navigator.clipboard.writeText(u);
+  $('#stE').textContent = '链接已复制';
+};
+
+/* ---- 轮询 ---- */
+setInterval(async () => {
+  for (const t of TASKS.filter(t => t.status === 'running')) {
+    try {
+      const d = await (await fetch('/api/video/' + encodeURIComponent(t.id))).json();
+      if (d.status === 'succeeded' || d.status === 'success') { t.status = 'done'; t.videoUrl = d.videoUrl; }
+      else if (d.status === 'failed' || d.status === 'error') t.status = 'failed';
+      render();
+    } catch (e) { /* 下一轮再试 */ }
+  }
+}, 6000);
+
+function render() {
+  $('#cnt').textContent = TASKS.length;
+  $('#tasks').innerHTML = TASKS.map(t => `
+    <div class="task">
+      ${t.status === 'done'
+        ? `<video src="${esc(t.videoUrl)}" controls playsinline></video>
+           <div class="row" style="margin-top:6px"><span class="tag">完成</span><a href="${esc(t.videoUrl)}" target="_blank" rel="noreferrer" style="font-size:12px">打开原片</a></div>`
+        : `<div style="height:120px;display:flex;align-items:center;justify-content:center;background:#FBFAF7;border-radius:8px">
+             <span class="tag ${t.status === 'failed' ? 'bad' : 'warn'}">${t.status === 'failed' ? '失败' : '生成中'}</span></div>`}
+      <div class="p">${t.take ? `<span class="tag">第 ${t.take}/${t.of} 版</span> ` : ''}${esc(t.model || '')}｜${esc(t.dur)} 秒${t.res ? `｜<span class="tag ${t.res === '480p' ? 'warn' : ''}">${esc(t.res)}</span>` : ''}｜${esc(t.prompt)}</div>
+    </div>`).join('');
+}
+render();
+renderQueue();
+/* 工作台在另一个标签页往队列里塞，切回来就刷一下 */
+window.addEventListener('focus', renderQueue);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderQueue(); });
+</script>
+</body>
+</html>

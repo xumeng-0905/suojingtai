@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锁镜台 · 标准格式说明</title>
+<style>
+:root{
+  --bg:#F7F6F2; --card:#FFFFFF; --ink:#1F1E1C; --mut:#77736B; --line:#E2DFD6;
+  --acc:#1F5E4F; --acc2:#EAF1EE; --warn:#8A5A00; --warnbg:#FAEEDA; --bad:#A32D2D; --badbg:#FCEBEB;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:25px;margin:0 0 6px;font-weight:600;letter-spacing:.2px}
+h1 small{font-size:12.5px;color:var(--mut);font-weight:400;margin-left:8px}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:18px}
+a{color:var(--acc)}
+h2{font-size:18.5px;margin:38px 0 12px;font-weight:600;padding-left:11px;border-left:3px solid var(--acc)}
+h3{font-size:16px;margin:24px 0 9px;font-weight:600}
+p{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;line-height:1.68}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:var(--acc2);font-weight:600;color:#15443A;font-size:12.5px}
+pre{background:#FBFAF7;border:1px solid var(--line);border-radius:10px;padding:15px 17px;overflow:auto;font:13px/1.7 "Consolas","Courier New",monospace;color:#2B2A27;margin:12px 0;white-space:pre-wrap}
+code{background:#EFEDE6;border-radius:4px;padding:1px 5px;font:13px "Consolas",monospace}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:20px;background:var(--acc2);color:var(--acc);font-weight:600}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-size:13.5px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn:active{transform:translateY(1px)}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12.5px;text-decoration:none;color:var(--ink)}
+.toc a:hover{border-color:var(--acc);color:var(--acc)}
+.tip{background:var(--acc2);border-left:3px solid var(--acc);border-radius:8px;padding:10px 14px;font-size:13px;margin:12px 0}
+.bad-ex{color:var(--bad)}
+.good-ex{color:#15443A}
+.muted{color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>标准格式说明 <small>剧本 · 资产 · 镜头表 · 投喂版</small></h1>
+  <div class="sub">这份文档回答三个问题：剧本要写成什么样才进得来；资产和镜头表长什么样；投喂给生成模型的那份文本长什么样。</div>
+
+  <div class="toc">
+    <a href="#why">为什么要有标准格式</a>
+    <a href="#script">剧本格式</a>
+    <a href="#check">体检十一项</a>
+    <a href="#wrong">常见错法</a>
+    <a href="#asset">资产清单</a>
+    <a href="#shot">镜头表十字段</a>
+    <a href="#feed">投喂版</a>
+    <a href="#bj">备用镜头</a>
+    <a href="index.html">回工作台 →</a>
+  </div>
+
+  <div class="row">
+    <button class="btn" id="btnFill">用这份示例剧本试一遍 →</button>
+    <button class="btn ghost" id="btnCopy">复制示例剧本</button>
+    <a class="btn ghost" href="index.html" style="text-decoration:none">← 回工作台</a>
+  </div>
+  <div class="muted" id="hint">示例会把三段戏填进「① 剧本体检与打分」，可以直接点体检和打分看结果。</div>
+
+  <h2 id="why">一、为什么要有标准格式</h2>
+  <p>拆镜这件事，模型能不能做对，八成取决于剧本写得够不够「可执行」。写得像小说，它只能猜；写得像分镜稿，它只需要照着翻译。</p>
+  <p>标准格式的作用不是好看，是把「这句到底拍什么」从模型手里收回来，交回给写的人。而格式体检是纯规则判断，不花一次模型调用、也永远不会误判——所以它可以放心地放在开机之前。</p>
+
+  <h2 id="script">二、剧本标准格式</h2>
+
+  <h3>2.1 整篇骨架</h3>
+<pre>《剧名》                      ← 必须有书名号，全文顶部出现一次
+
+剧情简介：一到三句话。          ← 建议有，决定评分时的题材判定
+
+人物小传                       ← 建议有，缺了资产会抽不准
+小满：24 岁，……
+爷爷：72 岁，……
+
+第1集                          ← 集数单独成行，必须
+
+1-1 农家院子 日 外              ← 场次行：编号 地点 日夜 内外
+人物：小满、爷爷
+△ 画面动作，一行一个动作。
+小满（闷着）：太远咯，我不想去。
+音效：抹布擦木桌的沙沙声。
+
+1-2 村道 晨 外
+人物：小满
+△ ……</pre>
+
+  <h3>2.2 逐项写法与体检标准</h3>
+  <table>
+    <tr><th style="width:88px">项</th><th>必须怎么写</th><th style="width:150px">体检怎么判</th><th style="width:190px">写错会怎样</th></tr>
+    <tr><td>剧名</td><td>顶部一个 <code>《…》</code>，40 字以内</td><td>全文找书名号</td><td><span class="tag bad">缺</span> 文件名不算</td></tr>
+    <tr><td>剧情简介</td><td>出现「剧情简介」或「简介」</td><td>关键词</td><td><span class="tag warn">建议</span> 缺了题材可能判偏</td></tr>
+    <tr><td>人物小传</td><td>出现「人物小传」或「人物表」</td><td>关键词</td><td><span class="tag warn">建议</span> 资产抽取只能靠正文猜</td></tr>
+    <tr><td>集数</td><td><code>第1集</code> / <code>第一集</code>，单独成行</td><td>正则</td><td><span class="tag bad">缺</span></td></tr>
+    <tr><td>场次编号</td><td><code>集-场</code>，如 <code>1-1</code>，写在行首</td><td>扫描行首「数字-数字」</td><td><span class="tag bad">缺</span> 写在行中间不算</td></tr>
+    <tr><td>场景三要素</td><td>场次行里同时有 地点、日/夜（日夜晨昏早晚）、内/外</td><td>逐行检查，点名缺哪场</td><td><span class="tag bad">缺</span> 分不清光，出图必错</td></tr>
+    <tr><td>人物行</td><td>每场一行 <code>人物：A、B</code></td><td><code>人物：</code>行数 ≥ 场次数</td><td><span class="tag warn">建议</span> 有一场不知道谁在</td></tr>
+    <tr><td>画面</td><td>用 <code>△</code> 引导，一个△一个连续动作</td><td>统计△出现次数</td><td><span class="tag warn">建议</span> 拆出来全是说话特写</td></tr>
+    <tr><td>台词</td><td><code>人名（情绪）：台词</code>，人名与冒号必填</td><td>找冒号并按行匹配</td><td><span class="tag warn">建议</span> 不知道谁在说</td></tr>
+    <tr><td>闪回</td><td><code>【闪回】</code> 与 <code>【闪出】</code> 成对</td><td>计数比对</td><td><span class="tag bad">缺</span> 时间轴错乱</td></tr>
+    <tr><td>画外/旁白</td><td>标 <code>OS</code>（画外音）／<code>VO</code>（旁白）</td><td>关键词</td><td><span class="tag warn">建议</span> 画外的话被当成张嘴说</td></tr>
+  </table>
+  <div class="tip">台词建议写成 <code>小满（闷着）：太远咯，我不想去。</code>——括号里是情绪或语气，拆镜时会进台词的语气位；不写也认，但语气就没了。</div>
+
+  <h3>2.3 完整示例</h3>
+  <p class="muted">下面这份就是按钮里填进去的那一份，三场戏、逐项都过。</p>
+<pre id="sampleView"></pre>
+
+  <h2 id="check">三、体检十一项一页速查</h2>
+  <table>
+    <tr><th style="width:40px">#</th><th>检查什么</th><th style="width:90px">级别</th></tr>
+    <tr><td>1</td><td>有 <code>《剧名》</code> 吗</td><td><span class="tag bad">硬缺</span></td></tr>
+    <tr><td>2</td><td>有剧情简介吗</td><td><span class="tag warn">建议</span></td></tr>
+    <tr><td>3</td><td>有人物小传吗</td><td><span class="tag warn">建议</span></td></tr>
+    <tr><td>4</td><td>有集数行吗</td><td><span class="tag bad">硬缺</span></td></tr>
+    <tr><td>5</td><td>场次编号是「集-场」且写在行首吗</td><td><span class="tag bad">硬缺</span></td></tr>
+    <tr><td>6</td><td>每场都有 地点 + 日/夜 + 内/外 吗</td><td><span class="tag bad">硬缺</span></td></tr>
+    <tr><td>7</td><td>每场都有「人物：」行吗</td><td><span class="tag warn">建议</span></td></tr>
+    <tr><td>8</td><td>画面用 △ 引导了吗</td><td><span class="tag warn">建议</span></td></tr>
+    <tr><td>9</td><td>台词是「人名（情绪）：台词」吗</td><td><span class="tag warn">建议</span></td></tr>
+    <tr><td>10</td><td>【闪回】和【闪出】成对了吗</td><td><span class="tag bad">硬缺</span></td></tr>
+    <tr><td>11</td><td>画外的话标了 OS／VO 吗</td><td><span class="tag warn">建议</span></td></tr>
+  </table>
+  <p>硬缺为 0 就可以进工作台拆镜；只标「建议」的可以带着走，但资产和镜头会偏。</p>
+
+  <h2 id="wrong">四、常见错法对照</h2>
+  <table>
+    <tr><th style="width:44%">错的</th><th style="width:38%">对的</th><th>为什么</th></tr>
+    <tr><td class="bad-ex">1. 农家院子 日 外</td><td class="good-ex">1-1 农家院子 日 外</td><td>编号必须是「集-场」，<code>1.</code> 认不出来</td></tr>
+    <tr><td class="bad-ex">场次一：院子（白天）</td><td class="good-ex">1-1 农家院子 日 外</td><td>缺内外、编号不合规；模型靠这三个字定光</td></tr>
+    <tr><td class="bad-ex">小满擦了擦桌子，心里想着……</td><td class="good-ex">△ 小满擦桌，手停住。<br>小满（闷着）：太远咯。</td><td>心理活动不可拍，△ 只写看得见的东西</td></tr>
+    <tr><td class="bad-ex">台词铺满整场，没有 △</td><td class="good-ex">一句台词配一个 △ 动作</td><td>缺动作依据，拆出来全是「正面张嘴说」——正好撞 AI 五弱项</td></tr>
+    <tr><td class="bad-ex">【闪回】…… 后面忘了【闪出】</td><td class="good-ex">成对出现</td><td>时间轴靠这对标记收口</td></tr>
+    <tr><td class="bad-ex">把音效写进 △</td><td class="good-ex">单独一行「音效：…」</td><td>△ 是画面，混在一起会把声音写成画面</td></tr>
+  </table>
+
+  <h2 id="asset">五、资产清单格式</h2>
+  <p>拆镜前先立资产，这是 AI 视频唯一能控住一致性的办法。工作台从剧本里穷举资产，规则是<b>宁多勿漏</b>：所有地点（含只在画面或台词里点名的，如「戏台」「后台」）、所有明确点名的物品，先列出来。要不要生成形象由人决定——机器负责不漏，人负责取舍。</p>
+  <p>机器给清单，人写描述。描述写成能直接出图的样子，40-60 字，只写看得见的东西。</p>
+<pre>{
+  "characters": [
+    {"name": "小满", "desc": "24 岁皖南姑娘，低马尾，浅色棉质衬衫挽到肘部，深青长裤，布鞋，皮肤偏白，素颜", "变装": ["戏服"]},
+    {"name": "爷爷", "desc": "72 岁，灰白短发，深灰中山装，布鞋，手背有老年斑，身形偏瘦"}
+  ],
+  "scenes": [
+    {"name": "农家院子", "desc": "皖南白墙黑瓦院落，天井采光，青石板地，一张旧木桌，墙角竹扫帚，清晨自然光"}
+  ],
+  "props": [
+    {"name": "抹布", "desc": "灰白色旧棉布抹布，边缘磨毛，摊在木桌上"},
+    {"name": "戏服", "desc": "花鼓戏旦角戏服，明黄绸面，水袖及地，领口有深色滚边"}
+  ]
+}</pre>
+  <p>三条硬要求：</p>
+  <ol>
+    <li><b>desc 不写情绪词。</b>写「低着头」没用，要写「低马尾、发丝贴颈」。</li>
+    <li><b>剧本没细写的，按时代与地域合理推断，不留空。</b>留空等于把决定权还给模型，它每一镜都会重新选一次。</li>
+    <li><b>名字要能被镜头表的 <code>asset</code> 引用。</b>一个字都不能差，否则那一镜的出图提示词拼不上资产描述。</li>
+  </ol>
+
+  <h3>角色还有一个音色字段</h3>
+  <p>形象要锁，声音也要锁。角色的 <code>voice</code> 写死一段音色描述：年龄、音高、沙哑度、口音、语速。</p>
+<pre>小满：24 岁女声，中音偏亮，不沙，皖南口音的普通话，语速偏快，句子尾音收得轻
+爷爷：72 岁男声，低音，略沙哑，皖南口音的普通话，语速慢，喊话时放开音量</pre>
+  <p>为什么必须写进资产：多镜分开生成时每镜都在独立采样，「七十岁皖南老人」这种描述每一镜都会重新演一次，十镜里出现三个老人是常事。写进资产之后每镜照抄同一段字，至少把漂移压到同一场内的轻微差异。</p>
+  <p>音色锁定的三条路，稳定性从高到低：</p>
+  <ol>
+    <li><b>只留一个音源</b>（最稳）：视频生成时不要人声，台词单独录或统一配音再贴。人声只有一个来源，永远不会漂，代价是多一道后期工序。</li>
+    <li><b>音色参考样本</b>：每角色一段 3-10 秒干净人声（无混响、无 BGM、无别人插话），生成时作为音频参考一起传，需要音频有公网地址。</li>
+    <li><b>文字音色描述</b>（最便宜）：即上面的 <code>voice</code> 字段，每镜照抄。</li>
+  </ol>
+  <p>工作台的「导出配音清单」会把分镜里所有台词抽成一张表：镜号、角色、语气（含画内画外）、台词、本镜时长、该角色的音色描述、已录、备注。录完统一贴回，就是第一条路。</p>
+
+  <div class="tip"><b>音色跟着人物走，不用每镜再抄一遍。</b>拆镜时，角色卡上的描述和音色会作为「资产护照」一起交给模型。点分镜行下面的「→ 出片台」，这一镜的提示词自己带上人物的外貌和音色。有画内台词却没写音色的角色，开工检查会拦下来——十几镜分开生又不写音色，是音色漂移最常见的源头。</div>
+
+  <p><b>实测</b>（2026-11-26，2.0 mini 档）：</p>
+  <ul>
+    <li>纯文字出片、5 秒、台词「奶，我走了，饭在锅里热着」——人物开口，口型有开合，转写一字不差，10 个字念了约 3.9 秒。</li>
+    <li>有首帧出片、6 秒、台词「妈，我过两天就回来，你别送了」——同样一字不差。</li>
+    <li>文字音色描述能让它照着台词说；像不像那段描述，只能靠听。要稳还是第一条路：人声只留一个来源。</li>
+  </ul>
+  <p>两个坑：<b>首帧要挑嘴闭着的那一帧</b>，首帧张着嘴模型会顺着一直演；<b>演技会自己加</b>，有首帧时容易张大嘴像哭戏，提示词里要压一句「按写的语气说，像平常说话那样，不要加戏」。</p>
+
+  <h3>每个资产有三种状态</h3>
+  <table>
+    <tr><th style="width:90px">状态</th><th>含义</th><th style="width:90px">能不能开工</th></tr>
+    <tr><td>未配置</td><td>只有描述，没出图</td><td><span class="tag bad">不能</span></td></tr>
+    <tr><td>草稿</td><td>出图了，但还没确认</td><td><span class="tag warn">不能</span></td></tr>
+    <tr><td>已锁定</td><td>形象和描述都确认过，不再改</td><td><span class="tag">能</span></td></tr>
+  </table>
+  <p>锁定这一步不能省。锁定之后，这段 desc 会被<b>逐字复制</b>进每一镜的出图与出视频提示词；不锁，开工检查会直接把这镜拦下来。改了描述或重出了图，状态自动退回草稿——这是有意的，新图就是新东西，得重新确认。</p>
+
+  <h2 id="shot">六、镜头表格式（十字段 + 五个进阶字段）</h2>
+  <p>十个基础段定「拍什么」，五个进阶字段定「怎么拍才不崩」。加一个关联字段 <code>asset</code>：本镜用到的角色/场景/道具名，从资产清单里选。</p>
+  <table>
+    <tr><th style="width:36px">#</th><th style="width:110px">字段</th><th>填什么</th><th style="width:80px">例</th></tr>
+    <tr><td>1</td><td><code>no</code> 镜号</td><td>场次号；同场拆多镜加后缀 <code>1-2-1</code>、<code>1-2-2</code></td><td>1-1</td></tr>
+    <tr><td>2</td><td><code>scene</code> 场次</td><td>对应剧本的场次编号</td><td>1-1</td></tr>
+    <tr><td>3</td><td><code>dur</code> 时长</td><td>秒，整数；单镜 2-10 秒，一个动作 3-6 秒</td><td>5</td></tr>
+    <tr><td>4</td><td><code>scale</code> 景别</td><td>远景/全景/中景/近景/特写</td><td>中景</td></tr>
+    <tr><td>5</td><td><code>view</code> 视角</td><td>平视/侧视/俯视/仰视/过肩/主观</td><td>侧视</td></tr>
+    <tr><td>6</td><td><code>move</code> 运镜</td><td>固定/缓推/横摇/跟移</td><td>缓慢横移</td></tr>
+    <tr><td>7</td><td><code>must</code> 画面必须有</td><td>具体可见的人、动作、光、物。不写情绪词、不写解说腔</td><td>见下</td></tr>
+    <tr><td>8</td><td><code>mustnt</code> 绝对不能有</td><td>写成唯一性句「画面中仅有……」，不写否定句</td><td>见下</td></tr>
+    <tr><td>9</td><td><code>lines</code> 台词</td><td>无台词写「无」；有则写 <code>「语气｜角色名：台词」</code>，多条并列</td><td>见下</td></tr>
+    <tr><td>10</td><td><code>sfx</code> 音效</td><td>本镜环境音与拟音，写实具体</td><td>见下</td></tr>
+  </table>
+
+  <div class="tip"><b>台词这一栏，写对了才有口型。</b>格式 <code>「语气｜角色名：台词」</code>，三件事缺一不可：<b>角色名</b>（得在 asset 里，人不在资产里就没有脸也没有音色可跟）、<b>语气</b>（<code>压低</code>／<code>喘着</code>／<code>哑着笑</code>，不写模型就自己配一个最省事的演法，通常是演过）、<b>画内还是画外</b>。</div>
+
+  <p>画外这样写：<code>「画外·苍老｜奶奶：路上看着点」</code>。人在画面里开口的不加「画外」，人不在画面里——旁白、电话、广播、回忆里的声音——加上。分不清就按画内写。这条区分很实在：画内台词会让提示词写「这个人在开口讲话，嘴唇有清楚的张合」，模型才给口型；画外写的是「人不在画里，嘴不动」，免得画面里那位莫名其妙张嘴。</p>
+
+  <p><b>长度要和秒数对得上。</b>中文口播按每秒三到四个字算，实测带「语速慢」的十来个字念了将近四秒。分镜表每行会算给你看（<code>台词 10 字／6 秒约容 21 字</code>），超了标红。超了不是坏事，是让你决定：拆到下一镜，还是延长这镜。</p>
+
+  <p><b>每行下面有个「→ 出片台」。</b>点一下，这一镜拼成一条能直接用的出片提示词——画面、禁止、谁在开口、台词、语气、音色、环境音、连续性锚点，一次带过去，存在本机队列。卡头的「全部送出片台」是整场一次送。到出片台点「取 1-2」，字自动填进框、时长自动调好，不花钱；字要自己过一遍再提交，图要自己挂。</p>
+
+  <h3>五个进阶字段</h3>
+  <table>
+    <tr><th style="width:120px">字段</th><th>填什么</th><th style="width:230px">为什么值得单列</th></tr>
+    <tr><td><code>focal</code> 焦距</td><td>毫米，如 35mm／50mm／85mm</td><td>35 是环境里有人，50 是两个人，85 是把人从环境里拔出来。不写，模型每次给你一个「都行」的距离感，接起来就是乱的</td></tr>
+    <tr><td><code>light</code> 光向</td><td>相对本机位写光从哪来、光比多少，如「右侧院墙反射的日光为主光，光比 2:1」</td><td>同场景相邻两镜光向反了，剪起来就是穿帮。写「日 外」不等于写清光从哪边来</td></tr>
+    <tr><td><code>anchor</code> 连续性锚点</td><td>点名本镜必须与前后镜一致的一件具体物，如「小满左手腕上的银镯」</td><td>一致性靠一件可指认的东西，不靠「保持人物一致」这种话</td></tr>
+    <tr><td><code>risk</code> 风险</td><td>绿／黄／红</td><td>黄红要能说出会崩在哪。红镜先拆或换简单方案，别硬抽</td></tr>
+    <tr><td><code>note</code> Gen note</td><td>这一镜模型最可能错的那一件事，以及错了怎么拆</td><td>拍摄前就把 B 计划写好，抽卡时才不会越抽越急</td></tr>
+  </table>
+
+  <h3>真实一镜（《乡戏赴远》1-1，模型实际产出）</h3>
+<pre>{
+  "no": "1-1", "scene": "1-1", "dur": 5,
+  "scale": "中景", "view": "侧视", "move": "缓慢横移",
+  "focal": "35mm",
+  "light": "右侧院墙反射的日光为主光，斜切桌面，光比 2:1",
+  "must": "小满低马尾、浅色衬衫袖子挽到肘，站在木桌左侧，右手抓一块褪色蓝格抹布，把抹布沿桌面从左向右擦过去，木纹上留下一道深色湿痕",
+  "mustnt": "画面中仅有小满一人、木桌和她手里的抹布，桌面湿痕只此一道，无其他人物入画",
+  "lines": "无",
+  "sfx": "抹布擦过木桌的沙沙声、院外鸡叫两声",
+  "anchor": "小满左手腕上的银镯",
+  "risk": "绿",
+  "note": "模型最可能把抹布与桌面擦痕对不上位；错时把镜头拆成「抹布起手」和「湿痕成形」两镜，各 3 秒",
+  "asset": ["小满", "农家院子", "木桌", "抹布"]
+}</pre>
+
+  <h3>拆镜的十二条铁律</h3>
+  <ol>
+    <li>一镜一件事，动作不靠台词解释。多个动作写成「先…再…最后」。</li>
+    <li>每镜十字段齐全。</li>
+    <li>视角只有六种，不许自创。</li>
+    <li><code>must</code> 只写看得见的东西。「她很难过」不算，「嘴唇轻动、眼眶发红」才算。</li>
+    <li><code>mustnt</code> 写成唯一性句。「画面中仅有小满半身、木桌与抹布」比「不要出现别人」有效得多——后者模型读不懂，还容易把该有的也删掉。</li>
+    <li>AI 五弱项主动写进 <code>mustnt</code>：不给双手互动的特写、不给清晰文字、不给张嘴说话的正面特写（台词必要除外）、不给屏幕入画、不用延时与分机位。</li>
+    <li>台词照写，不许为了画面干净删台词。台词是戏的一部分。</li>
+    <li>音效照写，写实具体。台词和环境音都要，只禁 BGM。</li>
+    <li>单镜 2-10 秒：一个动作 3-6 秒，同机位因果连续的两个动作才可到 10 秒。</li>
+    <li>动作合并不拆镜：同空间、同机位、因果连续的动作用一条装下（≤10 秒、≤2 个动作），<code>must</code> 按「先…再…」写顺序；要换空间、换机位、卡点才切镜，并在 <code>mustnt</code> 补「画面中仅有单一固定机位、无镜头切换」。</li>
+    <li>有资产清单时，每镜必须带 <code>asset</code>，名字与清单完全一致。</li>
+    <li>宁可多切一镜，不要在一镜里塞三个动作。镜头切得准，比镜头长更值钱。</li>
+  </ol>
+
+  <h2 id="feed">七、投喂版格式</h2>
+  <p>这是最后交给生成模型的那份文本。工作台逐镜生成，可以一段一段贴进即梦／Seedance。</p>
+<pre>【画风】写实·电影感（关键帧已按此风格生成，视频沿用）
+
+【1-1】5秒｜中景｜侧视｜缓慢横移｜35mm｜右侧院墙反射的日光为主光，光比 2:1
+画面：小满低马尾、浅色衬衫袖子挽到肘，站在木桌左侧，右手抓一块褪色蓝格抹布，把抹布沿桌面从左向右擦过去，木纹上留下一道深色湿痕
+禁止：画面中仅有小满一人、木桌和她手里的抹布，桌面湿痕只此一道，无其他人物入画
+台词：无
+音效：抹布擦过木桌的沙沙声、院外鸡叫两声
+音色：小满＝24 岁女声，中音偏亮，不沙，皖南口音的普通话，语速偏快
+锚点：小满左手腕上的银镯
+注意：模型最可能把抹布与桌面擦痕对不上位；错时把镜头拆成「抹布起手」和「湿痕成形」两镜，各 3 秒
+引用：@小满 @农家院子 @木桌 @抹布
+（全程禁止 BGM 与字幕）</pre>
+  <p>四件事固定不变：<b>画风写在最前、只写一次</b>（出关键帧时已按同一画风生成，视频沿用，不要每镜重写风格）；<b>台词和音效一律保留</b>；<b>只禁 BGM 与字幕</b>；<b>资产名照抄，写成 @名字</b>。</p>
+  <div class="tip">配关键帧时，出图提示词 = 画风 + 本镜 <code>must</code> + 本镜 <code>asset</code> 的 desc 原文。这一段别改，改了脸就换人。</div>
+
+  <h3>开工检查：拆完镜先拦一道</h3>
+  <p>拆完镜，工作台会自动跑一遍检查，把「配置不全就烧钱」挡在提交之前。任何一项不过，这镜就标「还不能开工」：</p>
+  <ol>
+    <li>这镜没挂资产</li>
+    <li>挂的名字在资产清单里找不到（差一个字也算找不到）</li>
+    <li>挂的资产还没锁定（未配置或草稿）</li>
+    <li>时长不在 2-10 秒之间</li>
+    <li>台词空着（没有台词也要写「无」）</li>
+    <li>音效空着</li>
+    <li>禁止项不是唯一性句（没写「仅有／只有／单一」）</li>
+    <li>风险标了红却没写会崩在哪</li>
+    <li>有画内台词，但说这句的角色没写音色</li>
+    <li>台词里的角色不在资产清单里</li>
+    <li>台词比时长能容下的长（按每秒 3.5 字算）</li>
+  </ol>
+  <p>后三条是专给台词镜加的。人物讲台词的镜最容易在细节上还债：音色没写、人不在资产里、字太多说不完，任何一样都会让你多抽十几次。</p>
+  <p>全过才提示「全部可开工」。这不是为了严格，是为了让你在按下生成之前就知道哪一镜会还债。</p>
+
+  <h3>直接从分镜表出片</h3>
+  <p>不用切页面。分镜表里就有三个入口：</p>
+  <ul>
+    <li>每一行镜号下面有「<b>出片</b>」，出这一镜。</li>
+    <li>表头上方有「<b>生成选中（N）</b>」，先勾几镜再一起出。</li>
+    <li>「<b>一键生成全部（M）</b>」，整场一次提交。</li>
+  </ul>
+  <p>出片前在表头那一行选好<b>模型</b>和<b>分辨率</b>（480p 试镜／720p 定稿），选完那行会实时算出这批大约多少 tokens。批量提交会先弹一次确认，把总价和「其中有几镜没过开工检查」一起说清——过了检查不代表一定能出好，没过检查也照样能提交，只是事先告诉你。</p>
+  <div class="tip"><b>这一镜拿什么当图，按顺序找：</b>① 有这一镜的首帧（点过「逐镜出关键帧」）就用首帧，脸和构图最稳；② 没有首帧，就用这一镜在场角色的形象图当参考；③ 两样都没有才纯文字生成，脸不固定，任务卡上会标「纯文字（无首帧）」。</div>
+  <p>所以顺序还是那老一套：先立资产并锁定，再出关键帧，最后出片。跳过前两步一键生成也能跑，但出来的东西不该拿去成片。</p>
+  <p><b>任务不会丢。</b>提交记录存在浏览器本地，关掉页面、关掉浏览器回来还在，跑完自动变成「已出片」。一次提交十条也没关系——服务端只是把任务发出去，不需要页面一直开着。</p>
+  <p><b>提示词能自己改。</b>每一镜下面有「提示词」，点开就是这一镜拼好的整条，哪一句都能动。保存之后出片、送出片台都用你这一版，表格里会标一句「提示词已改」。想回到自动拼的点「恢复自动拼」，不用再点保存，关掉也生效。</p>
+  <div class="tip">有一条要记住：<b>分镜字段再改，你手写的那版不会跟着变。</b>这是有意的——否则你刚斟酌好的那句，会被一次改台词悄悄覆盖掉。觉得不对劲就点恢复自动拼，让它按最新分镜重拼。改过的按镜号存在本机，刷新页面、甚至重拆同一场，镜号对得上的会自动套回来。</div>
+  <p><b>视频就长在分镜表最右那一列。</b>不用切到别处看：出片那一格跑完自己变成播放器，就地播；不满意点旁边的「重出」，改过分镜再重出，用的就是新内容。已经有一条的会先问你一次，因为重出再花一次钱、旧的会被替换。</p>
+  <div class="tip"><b>片子会存到本地。</b>上游给的地址是带签名的临时链接，一天就失效。所以跑完会自动下载一份到 <code>素材/_gen_out/</code>，播的是本地文件，隔天回来还在。</div>
+  <p>要多版对比去出片台抽，那边能一次提 1／2／4 版；分镜表批量只出 1 版是有意的，十几镜乘四版，钱是肉眼看不见地往下掉。</p>
+
+  <h2 id="bj">八、备用镜头格式</h2>
+  <p>给剪辑备弹药的空镜清单，8-12 条，每条六个字段：</p>
+<pre>{"name": "暗处的木箱", "visual": "后台角落的木箱半陷在暗里，箱角被磨得发白，箱盖上一道窄光，铜扣的锈泛出一点绿", "audio": "屋外风声、木头轻响", "dur": 5, "use": "插在 1-3 之前", "kind": "环境交代", "why": "戏服还没开箱，先让木箱在暗处待着，1-3 爷爷开箱那一下才立得住"}</pre>
+  <p><b>依据有四条，不只剧本。</b>生成时工作台会把手上已有的东西一起喂进去：</p>
+  <ol>
+    <li><b>剧本全文</b>——故事发生在哪、什么时辰、什么天气、什么声音。</li>
+    <li><b>已有分镜</b>——已经拍过的景别与内容，空镜不许重复，也不许同一画面换个角度。</li>
+    <li><b>已有资产</b>——空镜里的场景与道具只能从已锁定清单里选，不许新造一个片子外的院子。</li>
+    <li><b>情绪曲线</b>——平缓或掉下来的位置优先补缓冲镜；峰值位置不加，让正片自己顶住。</li>
+  </ol>
+  <p>依据越多，出来越像「你这片还缺什么」；只给剧本，它给的只是「这类故事通常用得上的空镜」。生成后页面顶部会标明这次用了几条依据。</p>
+  <p>其余规则：只给空镜或人物背影/虚化，不出正脸特写；<code>kind</code> 标清补的是环境交代／时间过渡／情绪缓冲／转场，同一类不超过三条；<code>visual</code> 要能直接当出图提示词用；<code>audio</code> 只写环境音，不写音乐。</p>
+
+  <h2>九、拆镜规则可以整套换掉</h2>
+  <p>默认那十二条是通用尺。编导自己那套——题眼交给手、动作不靠台词解释、一百分是更少不是更完整——在「⚙ 设置 → 拆镜规则」里整段替换掉，存在本地，往后每次拆镜都按这套走。留空即恢复默认。规则一改，拆出来的镜头表就变；这是这套工具里唯一一处「你说什么就是什么」的地方。</p>
+
+  <p class="muted" style="margin-top:40px">锁镜台 v4 ｜ 格式说明随代码同步维护，改体检或拆镜规则时，这份页面与 <code>标准格式说明.md</code> 两处要一起改。</p>
+</div>
+
+<script>
+const SAMPLE = `《乡戏赴远》
+
+剧情简介：皖南姑娘小满被爷爷一句话推出门，去深圳的戏剧节看别人怎么唱戏，回来时她把自家戏台上的调子接住了。
+
+人物小传
+小满：24 岁，皖南村里的姑娘，低马尾，浅色衬衫挽到肘，深青长裤。会唱一点，不敢在人前唱。
+爷爷：72 岁，小满的爷爷，花鼓戏班的老琴师，灰白短发，深灰中山装，说话慢，嗓门大。
+
+第1集
+
+1-1 农家院子 日 外
+人物：小满、爷爷
+△ 小满挽着袖子站在木桌旁，抹布沿桌面从左向右擦出一道湿痕。
+△ 手停住，抹布压在桌沿，她低着头。
+小满（闷着）：太远咯，我不想去。
+爷爷（OS，温和）：出去见见世面嘛。
+音效：抹布擦过木桌的沙沙声、院外鸡叫、远处狗吠。
+
+1-2 村道 晨 外
+人物：小满
+△ 小满背着包走过石板路，鞋底踩过水洼。
+音效：脚步踩过石板、清晨鸟叫、鸡鸣。
+
+1-3 老戏台后台 日 内
+人物：小满、爷爷
+△ 爷爷从木箱里取出一件戏服，抖开，衣角垂到地上。
+△ 小满伸手接过来，指腹在磨白的袖口上停了一下。
+爷爷（慢）：这戏一百多年前，跟着逃荒的人传到了皖南。
+音效：木箱盖开启的吱呀、布料抖动的轻响、屋外风声。
+`;
+
+document.getElementById('sampleView').textContent = SAMPLE;
+
+document.getElementById('btnFill').onclick = () => {
+  try { localStorage.setItem('v4:sample', SAMPLE); } catch (e) {}
+  location.href = '/';
+};
+
+document.getElementById('btnCopy').onclick = async () => {
+  const hint = document.getElementById('hint');
+  try {
+    await navigator.clipboard.writeText(SAMPLE);
+    hint.textContent = '已复制。粘进「① 剧本体检与打分」或「② 分镜工作台」的剧本框即可。';
+  } catch (e) {
+    hint.textContent = '浏览器不让自动复制，请在下面示例框里手动全选复制。';
+  }
+};
+</script>
+</body>
+</html>

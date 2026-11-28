@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锁镜台 · 编导的 AI 工作台</title>
+<style>
+:root{
+  --bg:#F7F6F2; --card:#FFFFFF; --ink:#1F1E1C; --mut:#77736B; --line:#E2DFD6;
+  --acc:#1F5E4F; --acc2:#EAF1EE; --warn:#8A5A00; --warnbg:#FAEEDA; --bad:#A32D2D; --badbg:#FCEBEB;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:25px;margin:0 0 6px;font-weight:600;letter-spacing:.2px}
+h1 small{font-size:12.5px;color:var(--mut);font-weight:400;margin-left:8px}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:22px}
+.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.port{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s}
+.port:hover{border-color:var(--acc)}
+.port.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.port.on p{color:#D8E7E2}
+.port h3{font-size:14.5px;margin:0 0 5px;font-weight:600}
+.port p{font-size:13px;color:var(--mut);margin:0;line-height:1.6}
+.panel{display:none}
+.panel.on{display:block}
+.steps{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.step{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13.5px;color:var(--mut);cursor:pointer;text-align:center}
+.step.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.step.done{color:var(--acc);border-color:var(--acc)}
+.subp{display:none}
+.subp.on{display:block}
+textarea,select,input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:14px/1.7 inherit;background:#fff;color:var(--ink)}
+textarea{min-height:220px;resize:vertical}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:500;cursor:pointer;margin-top:12px}
+.btn:hover{opacity:.9}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn:disabled{opacity:.5;cursor:default}
+/* 会花模型钱的按钮：琥珀底；免费的纯规则操作：绿底；次要动作：描边 */
+.btn.cost{background:#8F5A12}
+.btn.cost.ghost{background:#FBF3E2;color:#7A4E10;border:1px solid #E6CFA4}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid #E3B4B0}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:-6px 0 18px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.basis{font-size:12.8px;color:var(--mut);background:#FBFAF7;border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:8px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.sw.free{background:var(--acc)}
+.sw.cost{background:#8F5A12}
+.sw.ghost{background:transparent;border:1px solid var(--acc)}
+.status{font-size:13px;color:var(--mut);margin-top:10px;min-height:19px}
+.notice{background:var(--acc2);border-radius:10px;padding:12px 15px;font-size:13.5px;line-height:1.7;color:#215043;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px 19px;margin-top:14px}
+.card h4{margin:0 0 10px;font-size:15.5px;font-weight:600;letter-spacing:.01em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;background:var(--acc2);color:#215043;border-radius:6px;padding:2.5px 8px;font-size:12px;font-weight:500;margin:2px 4px 2px 0}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.asset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.65}
+.asset img{width:100%;border-radius:8px;display:block;margin-bottom:6px}
+.asset .nm{font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.asset .nm span:first-child{flex:1}
+.asset .del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;padding:0 4px}
+.asset .del:hover{color:var(--bad)}
+.asset input,.asset textarea{font-size:12.5px;padding:6px 8px;border-radius:8px;margin-bottom:6px}
+.asset input.voice{font-size:12px;color:#7A4E10;background:#FDFAF3;border-color:#EBD8B4;margin:6px 0 2px}
+.asset textarea{min-height:0;resize:vertical}
+.asset.add{border-style:dashed;background:#FBFAF7}
+.asset .ds{color:var(--mut);font-size:12.5px;margin:3px 0 7px;max-height:60px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.65;margin-top:10px}
+.tbl-wrap{overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.tbl-wrap table{min-width:1120px;margin-top:0;table-layout:fixed}
+.tbl-wrap::-webkit-scrollbar{height:9px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:#D6D2C8;border-radius:5px}
+.slidehint{font-size:11.5px;color:var(--mut);margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(31,30,28,.38);display:none;align-items:center;justify-content:center;z-index:60;padding:22px}
+.modal.on{display:flex}
+.modalbox{background:#fff;border-radius:14px;max-width:840px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.modalbox h3{margin:0 0 4px;font-size:17px}
+.modalbox .sub2{font-size:12.5px;color:var(--mut);margin-bottom:12px;line-height:1.7}
+.modalbox textarea{width:100%;min-height:340px;font-size:13.5px;line-height:1.78;font-family:inherit}
+.modalbox .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+th,td{border-bottom:1px solid var(--line);padding:10px 9px;text-align:left;vertical-align:top}
+th{color:#5F5B52;font-weight:600;font-size:12.5px;background:#FBFAF7;letter-spacing:.02em}
+pre.copy{white-space:pre-wrap;font:12.5px/1.7 "Consolas","Microsoft YaHei",monospace;background:#FBFAF7;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:360px;overflow:auto}
+.score{font-size:34px;font-weight:700;color:var(--acc)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:760px){.ports{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>锁镜台 <small>编导的 AI 工作台 v4 · 先立资产，再拆镜头</small></h1>
+  <div class="sub">剧本体检与打分 → 剧本 → 资产设定 → 分镜 → 投喂版与关键帧　·　<a href="/manual.html" style="color:var(--acc)">使用说明书 ↗</a>　·　<a href="/format.html" style="color:var(--acc)">标准格式说明 ↗</a>　·　<a href="/gen.html" style="color:var(--acc)">出片台（图生视频，多路并发）↗</a></div>
+
+  <div class="ports">
+    <div class="port on" data-t="sc"><h3>① 剧本体检与打分</h3><p>先判断这个本子值不值得拆：格式体检 + 八项打分 + 情绪曲线 + 过审风险。</p></div>
+    <div class="port" data-t="w"><h3>② 分镜工作台</h3><p>剧本 → 资产设定（角色/场景/道具）→ 分镜表 → 投喂版与关键帧。资产先行，人物才不会变脸。</p></div>
+    <div class="port" data-t="b"><h3>③ 备用镜头</h3><p>空镜清单：画面、环境音、秒数、插入位置；每条可以出图当首帧、直接出片，给剪辑备弹药。</p></div>
+    <div class="port" data-t="cfg"><h3>⚙ 设置</h3><p>模型与状态。密钥由服务端持有，前端不接触。</p></div>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw free"></i>绿色＝本地规则，不花钱</span>
+    <span><i class="sw cost"></i>琥珀＝会调模型，按次计费</span>
+    <span><i class="sw ghost"></i>描边＝次要动作</span>
+  </div>
+
+  <div class="panel on" id="sc">
+    <div class="notice">按剧创标准格式粘贴剧本：剧名《》、剧情简介、人物小传、集数、场次编号、场景三要素（地点 日夜 内外）、人物、画面（△引导）、台词（人名（情绪）：台词）。</div>
+    <textarea id="script0">《乡戏赴远》
+
+剧情简介：皖南花鼓戏班主的孙女本不想去深圳比赛，看过一场戏后改了主意，带着自己的戏服出发。
+
+人物小传：
+小满，二十出头，戏班班主的孙女，小时候学过戏，没坚持下来，如今在城里工作。
+爷爷，六十多岁，戏班班主，唱了一辈子花鼓戏。
+
+第一集
+1-1 农家院子 日 外
+人物：小满、爷爷
+△ 小满挽着袖子擦木桌，动作停了一下
+小满（闷着）：太远咯，我不想去。
+爷爷（画外）：出去见见世面嘛。
+
+1-2 晨巷 日 外
+人物：小满
+△ 小满放下抹布走出院门，沿着巷子往戏楼方向走，晨光斜在墙上
+VO：我从小在戏台后面长大。</textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost cost" id="btnFormat">✦ 转标准格式</button>
+      <button class="btn" id="btnCheck">① 格式体检</button>
+      <button class="btn ghost cost" id="btnScore">② 打分</button>
+      <button class="btn ghost cost" id="btnRescore" title="打分结果会按剧本存档：同一份本子再点「② 打分」，直接出存档里的同一份结果，不再花一次调用。这个按钮绕过存档、真调一次模型，用来核对结果，或者量表改过之后重新打。">重打（不读缓存）</button>
+    </div>
+    <div class="status" id="st0"></div>
+    <div id="out0"></div>
+  </div>
+
+  <!-- ② 分镜工作台 -->
+  <div class="panel" id="w">
+    <div class="steps">
+      <div class="step on" data-s="s1">1 剧本</div>
+      <div class="step" data-s="s2">2 资产设定</div>
+      <div class="step" data-s="s3">3 分镜</div>
+      <div class="step" data-s="s4">4 产出物</div>
+    </div>
+
+    <div class="subp on" id="s1">
+      <div class="notice">把要拆的那一集或那一场贴进来。标准格式最好；自由格式也能拆，但资产识别会粗一些。</div>
+      <textarea id="script1"></textarea>
+      <div class="row" style="margin-top:10px">
+        <label style="width:56px;font-size:13px;color:var(--mut)">画风</label>
+        <select id="styleSel" style="width:auto;min-width:180px"></select>
+        <input id="styleCustom" placeholder="自定义画风：写成可直接出图的描述，如「水墨风格，宣纸质感，墨色浓淡分明」" style="display:none;flex:1;width:auto">
+      </div>
+      <div class="status" id="stStyle">选一次，后面出资产形象、出关键帧都自动带这个画风，不用再写提示词。</div>
+      <div class="row">
+        <button class="btn" id="btnNext1">下一步：资产设定 →</button>
+        <button class="btn ghost" id="btnFill">用体检那一份</button>
+      </div>
+    </div>
+
+    <div class="subp" id="s2">
+      <div class="notice">剧创的做法是：先把所有角色、场景、道具立住，再拆镜。资产不齐就开镜，人物必变脸。这一步先抽取清单，再逐张生成形象。</div>
+      <button class="btn cost" id="btnAssets">从剧本抽取资产清单</button>
+      <div class="status" id="st2"></div>
+      <div id="out2"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="btnNext2">下一步：分镜 →</button>
+        <button class="btn ghost" id="btnBack2">← 上一步</button>
+      </div>
+    </div>
+
+    <div class="subp" id="s3">
+      <div class="row">
+        <label><input type="checkbox" id="optFeed" checked style="width:auto"> 同步生成投喂版</label>
+        <label><input type="checkbox" id="optBJ" checked style="width:auto"> 同步生成备用镜头</label>
+      </div>
+      <button class="btn cost" id="btnSplit">开始拆镜</button>
+      <div class="status" id="st3"></div>
+      <div id="out3"></div>
+      <button class="btn ghost" id="btnNext3">下一步：产出物 →</button>
+    </div>
+
+    <div class="subp" id="s4">
+      <div class="row">
+        <button class="btn cost" id="btnKF">逐镜出关键帧</button>
+        <button class="btn ghost" id="btnCopy">复制投喂版</button>
+        <button class="btn ghost" id="btnCsv">导出分镜表 CSV</button>
+        <button class="btn ghost" id="btnDub">导出配音清单</button>
+        <button class="btn ghost" id="btnCopyBJ">复制备用镜头</button>
+      </div>
+      <div class="status" id="st4"></div>
+      <div id="out4"></div>
+    </div>
+  </div>
+
+  <!-- ③ 备用镜头 -->
+  <div class="panel" id="b">
+    <div class="notice">空镜备弹清单：画面描述可直接出关键帧，环境音设计可直接喂带声视频。没有 BGM。</div>
+    <textarea id="script3" style="min-height:150px"></textarea>
+    <button class="btn cost" id="btnBJ">生成备用镜头清单</button>
+    <div class="status" id="stb"></div>
+    <div id="outb"></div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="panel" id="cfg">
+    <div class="notice">密钥与模型由服务端 .env 持有，前端不接触、不进压缩包。这里只显示连接状态。</div>
+    <button class="btn ghost" id="btnHealth">检查服务端状态</button>
+    <div class="status" id="stcfg"></div>
+
+    <div class="card" style="margin-top:16px">
+      <h4>拆镜规则（可整套替换）</h4>
+      <div style="font-size:13px;color:var(--mut);margin-bottom:8px">
+        默认那十二条是通用尺。你自己的尺——比如题眼交给手、动作不靠台词解释、一百分是更少不是更完整——可以整段替换掉它，改完存本地，往后每次拆镜都按你这套走。留空即恢复默认。
+      </div>
+      <textarea id="rulesBox" rows="14" style="width:100%;font:12.5px/1.6 Consolas,monospace"></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="btnRuleSave" style="padding:8px 14px">保存这套规则</button>
+        <button class="btn ghost" id="btnRuleDefault" style="padding:8px 14px">恢复默认</button>
+        <span class="status" id="stRule" style="margin:0"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pModal">
+  <div class="modalbox">
+    <h3 id="pmTitle">调整这一镜的提示词</h3>
+    <div class="sub2" id="pmSub"></div>
+    <textarea id="pmText" spellcheck="false"></textarea>
+    <div class="acts">
+      <button class="btn" id="pmSave">保存这一版</button>
+      <button class="btn ghost" id="pmReset">恢复自动拼</button>
+      <button class="btn ghost" id="pmCopy">复制</button>
+      <button class="btn ghost" id="pmClose">关掉</button>
+      <span class="status" id="pmSt" style="margin:0;align-self:center"></span>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="imgModal" onclick="closeImg()">
+  <div style="max-width:94vw;max-height:94vh;display:flex;align-items:center;justify-content:center">
+    <img id="imgBig" src="" alt="" style="max-width:92vw;max-height:88vh;border-radius:10px;box-shadow:0 14px 50px rgba(31,30,28,.4)">
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const status = (el, t) => { el.textContent = t; };
+
+/* 图片大图查看：资产形象、关键帧、空镜首帧，点一下放大 */
+window.viewImg = src => { $('#imgBig').src = src; $('#imgModal').classList.add('on'); };
+window.closeImg = () => { $('#imgModal').classList.remove('on'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#imgModal').classList.contains('on')) closeImg(); });
+
+/* 复制兜底：用局域网 IP 打开时，浏览器不给 navigator.clipboard 权限，execCommand 补一刀 */
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+async function chat(system, user, temperature = 0.3) {
+  const r = await fetch('/api/chat', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ temperature, messages: [
+      {role:'system', content: system}, {role:'user', content: user}
+    ]})
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d.text;
+}
+
+async function genImage(prompt, size='1536x1024') {
+  const r = await fetch('/api/image', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ prompt, size })
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d.url || ('data:image/png;base64,' + d.b64);
+}
+
+function parseJSON(s) {
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b < 0) throw new Error('模型没有返回 JSON');
+  return JSON.parse(s.slice(a, b + 1));
+}
+
+/* ---------- 入口切换 ---------- */
+document.querySelectorAll('.port').forEach(p => p.addEventListener('click', () => {
+  document.querySelectorAll('.port,.panel').forEach(x => x.classList.remove('on'));
+  p.classList.add('on');
+  document.getElementById(p.dataset.t).classList.add('on');
+}));
+
+/* ---------- 步骤切换 ---------- */
+const ORDER = ['s1','s2','s3','s4'];
+function goStep(n) {
+  document.querySelectorAll('#w .step').forEach(x => x.classList.remove('on','done'));
+  document.querySelectorAll('#w .subp').forEach(x => x.classList.remove('on'));
+  ORDER.forEach((id, i) => {
+    const st = document.querySelector(`#w .step[data-s="${id}"]`);
+    if (i < ORDER.indexOf(n)) st.classList.add('done');
+    if (id === n) st.classList.add('on');
+  });
+  document.getElementById(n).classList.add('on');
+}
+document.querySelectorAll('#w .step').forEach(x => x.addEventListener('click', () => goStep(x.dataset.s)));
+$('#btnNext1').onclick = () => goStep('s2');
+$('#btnBack2').onclick = () => goStep('s1');
+$('#btnNext2').onclick = () => goStep('s3');
+$('#btnNext3').onclick = () => goStep('s4');
+$('#btnFill').onclick = () => { $('#script1').value = $('#script0').value; };
+
+/* ---------- 格式体检（纯规则，不花一次调用） ---------- */
+function inspect(text) {
+  const lines = text.split(/\r?\n/);
+  const body = text;
+  const items = [];
+  const add = (ok, label, detail, level) => items.push({ ok, label, detail, level: level || (ok ? 'ok' : 'bad') });
+
+  const title = body.match(/《[^》]{1,40}》/);
+  add(!!title, '剧名', title ? title[0] : '文件最顶部要有一个用书名号括起的完整剧名', title ? 'ok' : 'bad');
+  add(/剧情简介|简介/.test(body), '剧情简介', /剧情简介|简介/.test(body) ? '' : '建议一到三句话概括故事核心', /剧情简介|简介/.test(body) ? 'ok' : 'warn');
+  add(/人物小传|人物表/.test(body), '人物小传', /人物小传|人物表/.test(body) ? '' : '缺人物小传，资产设定会抽不准', /人物小传|人物表/.test(body) ? 'ok' : 'warn');
+  add(/第[一二三四五六七八九十百\d]+集|第\d+集/.test(body), '集数', /第[一二三四五六七八九十百\d]+集/.test(body) ? '' : '每集开头单独成行标集数', /第[一二三四五六七八九十百\d]+集/.test(body) ? 'ok' : 'bad');
+
+  const scenes = lines.filter(l => /^\s*\d+[-－]\d+/.test(l));
+  add(scenes.length > 0, '场次编号', scenes.length ? `识别到 ${scenes.length} 场` : '场次编号用「集-场」，如 1-1，每场唯一', scenes.length ? 'ok' : 'bad');
+
+  const sceneBad = [];
+  scenes.forEach(l => {
+    const hasDay = /日|夜|晨|昏|早|晚/.test(l);
+    const hasInOut = /内|外/.test(l);
+    if (!hasDay || !hasInOut) sceneBad.push(l.trim().slice(0, 24));
+  });
+  add(sceneBad.length === 0 && scenes.length > 0, '场景三要素',
+      scenes.length === 0 ? '需要地点、日/夜、内/外三样齐' :
+      (sceneBad.length ? '缺日/夜或内/外：' + sceneBad.join('；') : ''),
+      scenes.length === 0 ? 'warn' : (sceneBad.length ? 'bad' : 'ok'));
+
+  const people = (body.match(/人物[:：]/g) || []).length;
+  add(people >= scenes.length && scenes.length > 0, '人物行',
+      scenes.length === 0 ? '每场要有「人物：」一行' : (people >= scenes.length ? `覆盖 ${people} 场` : `${scenes.length} 场里只有 ${people} 场写了人物`),
+      (scenes.length && people >= scenes.length) ? 'ok' : 'warn');
+
+  const actions = (body.match(/△/g) || []).length;
+  add(actions > 0, '画面（△）', actions ? `${actions} 处` : '画面动作建议用 △ 引导，拆镜更准', actions ? 'ok' : 'warn');
+
+  const voice = (body.match(/OS|VO|【闪回】|【闪出】/g) || []).length;
+  const flashOpen = (body.match(/【闪回】/g) || []).length, flashClose = (body.match(/【闪出】/g) || []).length;
+  add(flashOpen === flashClose, '闪回成对', flashOpen === flashClose ? '' : '【闪回】与【闪出】必须成对', flashOpen === flashClose ? 'ok' : 'bad');
+
+  add(/[:：]/.test(body), '台词格式', '台词写成「人名（情绪）：台词」，人名与冒号为必填', /[:：]/.test(body) ? 'ok' : 'warn');
+
+  const dialogue = lines.filter(l => /^[^0-9△]{1,12}(（[^）]{0,8}）)?[:：]/.test(l.trim()) && !/人物[:：]/.test(l)).length;
+  const bad = items.filter(i => i.level === 'bad').length;
+  const warn = items.filter(i => i.level === 'warn').length;
+  return { items, stats: { scenes: scenes.length, actions, dialogue, chars: body.replace(/\s/g,'').length, bad, warn } };
+}
+
+function renderCheck(r) {
+  const rows = r.items.map(i => {
+    const cls = i.level === 'ok' ? 'tag' : (i.level === 'warn' ? 'tag warn' : 'tag bad');
+    const mark = i.level === 'ok' ? '通过' : (i.level === 'warn' ? '建议' : '缺');
+    return `<tr><td><span class="${cls}">${mark}</span></td><td>${esc(i.label)}</td><td>${esc(i.detail)}</td></tr>`;
+  }).join('');
+  const s = r.stats;
+  const verdict = s.bad === 0
+    ? `<div class="tag">格式可用</div> 可以进工作台拆镜。`
+    : `<div class="tag bad">有 ${s.bad} 项硬缺</div> 补齐再拆，否则资产和镜头都会偏。`;
+  $('#out0').innerHTML = `
+    <div class="card">
+      <h4>格式体检</h4>
+      <div>${verdict}</div>
+      <div style="margin-top:8px;color:var(--mut);font-size:12.5px">
+        场次 ${s.scenes}｜△画面 ${s.actions} 处｜台词行 ${s.dialogue}｜正文字数 ${s.chars}
+      </div>
+      <table><tr><th style="width:70px">结论</th><th style="width:130px">检查项</th><th>说明</th></tr>${rows}</table>
+    </div>`;
+}
+
+$('#btnCheck').onclick = () => {
+  const t = $('#script0').value.trim();
+  if (!t) return status($('#st0'), '先贴剧本');
+  const r = inspect(t);
+  renderCheck(r);
+  status($('#st0'), `体检完成：硬缺 ${r.stats.bad} 项，建议 ${r.stats.warn} 项`);
+};
+
+/* ---------- 打分 ---------- */
+const SYS_FORMAT = `你是剧本格式整理师。把用户给的任意形态的剧本素材（大白话故事、分场大纲、口语化描述、缺场次的散稿），整理成标准剧本格式。只输出整理后的剧本纯文本，不要解释，不要 JSON。
+
+输出结构：
+1. 开头三件套：《剧名》、剧情简介（一到三句）、人物小传（每人一句：姓名，年龄身份，一句话特征）。
+2. 逐场整理：集数单独成行；场次编号（集-场）单独成行；场景行写三要素（地点 日/夜 内/外）；人物行列出本场人物；画面用 △ 引导，一段一个动作；台词写成「人名（情绪）：台词」。
+3. 符号规范：内心独白用 OS，画外音用 VO，回忆段落用【闪回】/【闪出】成对包住。
+
+硬规则：
+- 剧情内容以用户给的为准，只重排格式、补齐结构，不新增情节、不加戏、不改结局。
+- 用户素材里没写的（比如人物年龄、场景日夜）按上下文最合理补一版，补的保持克制。
+- 拆分成场次时按空间或时间变化切，每场一个地点；口语描述里的动作都归进对应场次的画面。
+- 输出里不要出现「以下是」「希望」之类的客套，直接从《剧名》开始。`;
+
+const SYS_SCORE = `你是短片剧本评审。只输出 JSON，不要解释。
+【第0步·题材判定】genre 四选一：narrative 剧情叙事／logistics 物件旅程（物件是主角）／documentary 非遗与人物纪录／psa 公益与品牌广告。
+【第1步·证据】先为每一项找证据，evidence 必须是剧本里的原句或场次编号，找不到证据就写「无证据」，不许编。
+【第2步·打分】八项 0-10 的整数，不许小数：1 一个具体的人 2 一个想要的东西 3 一个要付的代价 4 一次不被看见的传递 5 AI五弱项（双手互动特写/清晰文字/张嘴说话/屏幕入画/延时与分机位）6 解说腔 7 碎度与总长 8 情感体质（看完记住“那一下”）。
+【题材权重】narrative 核心=1/2/3/4，支持=5/6/7/8；logistics 核心=4/7/8，1与3放宽；documentary 核心=8/5/7，3不适用，6放宽；psa 核心=4/8，5不适用。
+【分数不归你算】只给每项的整数分与权重标签，总分由程序计算，不要输出总分、均分、等级。
+【情绪曲线】按时间顺序给 5 个点，每点 {at:百分比0-100, value:0-10, note:一句话}，反映观众情绪起伏；平线要直说「平」。
+【过审风险】按 9 项自查，只列有风险的：内容导向／暴力血腥／迷信低俗／真实人物与品牌／版权音乐／方言与字幕／AI标识／肖像与隐私／历史与地域表述。每条给 {item, level:高/中/低, fix}。
+【处方】三条，每条一句话，指到具体场次，不许写空话。
+输出结构：
+{"genre":"narrative","genreReason":"一句话","items":[{"name":"1 一个具体的人","score":8,"evidence":"1-1 小满擦桌停手","role":"核心","advice":""}],"curve":[{"at":0,"value":0,"note":""}],"risks":[{"item":"","level":"","fix":""}],"rx":["","",""]}`;
+
+/* 总分由程序算：核心均分×0.6 + 支持均分×0.4，同输入必同分 */
+function tally(d) {
+  const items = d.items || [];
+  const use = items.filter(i => i.role !== '不适用' && Number.isFinite(Number(i.score)));
+  const core = use.filter(i => i.role === '核心').map(i => Number(i.score));
+  const sup = use.filter(i => i.role !== '核心').map(i => Number(i.score));
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const coreAvg = avg(core), supportAvg = avg(sup);
+  let total = core.length && sup.length ? coreAvg * 0.6 + supportAvg * 0.4 : (core.length ? coreAvg : supportAvg);
+  total = Math.round(total * 10) / 10;
+  const grade = total >= 8 ? 'A' : total >= 7 ? 'B' : total >= 6 ? 'C' : 'D';
+  return { coreAvg: coreAvg.toFixed(1), supportAvg: supportAvg.toFixed(1), total, grade };
+}
+
+function renderScore(raw) {
+  const d = Object.assign({}, raw, tally(raw));
+  LAST_SCORE = d;
+  const cls = d.total >= 8 ? 'tag' : (d.total >= 7 ? 'tag' : (d.total >= 6 ? 'tag warn' : 'tag bad'));
+  const items = (d.items || []).map(i => `
+    <tr>
+      <td>${esc(i.name)}</td>
+      <td style="width:54px"><b style="font-size:16.5px">${esc(i.score)}</b></td>
+      <td style="width:56px"><span class="tag">${esc(i.role || '')}</span></td>
+      <td>${esc(i.evidence || '')}${i.advice ? '<br><span style="color:var(--warn)">改：' + esc(i.advice) + '</span>' : ''}</td>
+    </tr>`).join('');
+  const curve = (d.curve || []).map(p => `
+    <div style="margin:6px 0">
+      <div style="font-size:12px;color:var(--mut)">${p.at}% · ${esc(p.note || '')}</div>
+      <div class="bar"><i style="width:${Math.max(2, Math.min(100, p.value * 10))}%"></i></div>
+    </div>`).join('');
+  const risks = (d.risks || []).length
+    ? (d.risks || []).map(r => `<div style="margin:4px 0"><span class="tag ${r.level === '高' ? 'bad' : 'warn'}">${esc(r.level)}</span> ${esc(r.item)} — ${esc(r.fix)}</div>`).join('')
+    : '<div style="color:var(--mut)">未发现明显风险项</div>';
+  const rx = (d.rx || []).map(x => `<li>${esc(x)}</li>`).join('');
+  $('#out0').innerHTML = `
+    <div class="card">
+      <h4>打分 · <span class="tag">${esc(d.genre)}</span> ${esc(d.genreReason || '')}</h4>
+      <div class="row">
+        <div><div class="score">${esc(d.total)}</div><div style="font-size:12px;color:var(--mut)">总分 / 10</div></div>
+        <div style="margin-left:20px"><div class="score" style="font-size:22px">${esc(d.grade)}</div><div style="font-size:12px;color:var(--mut)">等级</div></div>
+        <div style="margin-left:20px;font-size:12.5px;color:var(--mut)">核心均分 ${esc(d.coreAvg)}｜支持均分 ${esc(d.supportAvg)}</div>
+      </div>
+      <table><tr><th>项目</th><th>分</th><th>权重</th><th>证据 / 改法</th></tr>${items}</table>
+    </div>
+    <div class="card"><h4>情绪曲线</h4>${curve}</div>
+    <div class="card"><h4>过审风险</h4>${risks}</div>
+    <div class="card"><h4>处方</h4><ul style="margin:6px 0 0 18px">${rx}</ul></div>`;
+}
+
+$('#btnFormat').onclick = async () => {
+  const t = $('#script0').value.trim();
+  if (!t) return status($('#st0'), '先贴点素材进来，大白话也行');
+  status($('#st0'), '整理成标准格式中…');
+  try {
+    if (!localStorage.getItem('v4:script0bak')) localStorage.setItem('v4:script0bak', $('#script0').value);
+    const out = await chat(SYS_FORMAT, t, 0.3);
+    $('#script0').value = out.trim();
+    status($('#st0'), '已转成标准格式（原文已备份，点「① 格式体检」接着走）');
+  } catch (e) { status($('#st0'), '出错：' + e.message); }
+};
+
+$('#btnScore').onclick = async () => {
+  const t = $('#script0').value.trim();
+  if (!t) return status($('#st0'), '先贴剧本');
+  const key = 'score:' + hash(t);
+  const hit = localStorage.getItem(key);
+  if (hit && !window.FORCE_RESCORE) {
+    try {
+      renderScore(JSON.parse(hit));
+      return status($('#st0'), '命中缓存：同一份本子、同一版量表，分数不会变（量表 v1）');
+    } catch (e) { localStorage.removeItem(key); }
+  }
+  window.FORCE_RESCORE = false;
+  status($('#st0'), '打分中（温度 0，结果按剧本存档）…');
+  try {
+    const txt = await chat(SYS_SCORE, t, 0);
+    const d = parseJSON(txt);
+    localStorage.setItem(key, JSON.stringify(d));
+    renderScore(d);
+    status($('#st0'), '打分完成，已存档（再次打分将命中同一份结果）');
+  } catch (e) { status($('#st0'), '出错：' + e.message); }
+};
+
+/* 剧本指纹 + 存档：保证同一份本子重复打分拿到同一个分数 */
+function hash(s) {
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = (h1 ^ c) * 16777619 >>> 0;
+    h2 = (h2 + c * (i + 7)) >>> 0;
+  }
+  return h1.toString(16) + h2.toString(16);
+}
+
+/* 重打：绕过存档，重新请求一次（人工核对用） */
+$('#btnRescore').onclick = () => {
+  window.FORCE_RESCORE = true;
+  $('#btnScore').click();
+};
+
+/* ---------- 画风（剧创同款预设，拆镜前选定，出图全程沿用） ---------- */
+const STYLES = [
+  ['写实（仿真人）', [
+    ['写实通用', '写实风格，真实照片质感，自然光线，皮肤与织物细节真实。物件与环境干净整洁、贴近当下真实生活，不旧、不破、不做旧'],
+    ['写实都市', '写实风格，现代都市质感，干净利落的色彩，都市光线。物件与环境干净整洁、贴近当下真实生活，不旧、不破、不做旧'],
+    ['写实电影感', '写实电影感，电影级光影与色调，浅景深，画面通透。物件与环境干净整洁、贴近当下真实生活，不旧、不破、不做旧']
+  ]],
+  ['2D', [
+    ['2D日漫', '日式动画风格，赛璐璐上色，线条清晰，色块平整， anime illustration'],
+    ['2D韩漫', '韩系漫画风格，细腻厚涂，柔和光影，人物精致'],
+    ['2D韩漫都市', '韩系漫画风格，现代都市题材，细腻厚涂，干净的城市色调'],
+    ['2D乙女', '乙女向插画风格，唯美柔光，精致五官，少女漫画质感'],
+    ['2D国漫', '国漫风格，东方审美，利落的线条与国风配色'],
+    ['工笔画', '中国工笔画风格，绢本设色，勾勒填色，构图留白']
+  ]],
+  ['3D', [
+    ['3D国风', '3D渲染，国风美术，温润材质，东方色彩'],
+    ['3D仙侠', '3D仙侠风格，缥缈云雾，仙气光影，游戏CG质感'],
+    ['3D卡通', '3D卡通渲染，圆润造型，明快配色，皮克斯式质感'],
+    ['CG风格', '高精度CG渲染，影视级质感与光影'],
+    ['CG赛博朋克', 'CG赛博朋克风格，霓虹冷光，雨夜都市，高对比']
+  ]]
+];
+
+function initStyle() {
+  const sel = $('#styleSel');
+  const saved = localStorage.getItem('v4:style') || '写实电影感';
+  sel.innerHTML = STYLES.map(([g, items]) =>
+    `<optgroup label="${g}">${items.map(([n, p]) => `<option value="${n}">${n}</option>`).join('')}</optgroup>`
+  ).join('') + '<option value="__custom">自定义…</option>';
+  sel.value = [...sel.options].some(o => o.value === saved) ? saved : '写实电影感';
+  $('#styleCustom').style.display = sel.value === '__custom' ? '' : 'none';
+  if (sel.value === '__custom') $('#styleCustom').value = saved.startsWith('__') ? '' : saved;
+  sel.onchange = () => {
+    $('#styleCustom').style.display = sel.value === '__custom' ? '' : 'none';
+    saveStyle();
+  };
+  $('#styleCustom').oninput = saveStyle;
+}
+function saveStyle() {
+  const v = $('#styleSel').value;
+  localStorage.setItem('v4:style', v === '__custom' ? ($('#styleCustom').value.trim() || '__custom') : v);
+}
+/* 返回当前画风的出图提示词后缀；自定义就原样用用户写的 */
+function styleSuffix() {
+  const v = $('#styleSel').value;
+  if (v === '__custom') return $('#styleCustom').value.trim();
+  for (const [, items] of STYLES) { const hit = items.find(([n]) => n === v); if (hit) return hit[1]; }
+  return '写实电影感，电影级光影与色调，浅景深，画面通透。物件与环境干净整洁、贴近当下真实生活，不旧、不破、不做旧';
+}
+function styleLabel() {
+  const v = $('#styleSel').value;
+  return v === '__custom' ? '自定义：' + ($('#styleCustom').value.trim() || '未填写') : v;
+}
+
+/* ---------- 资产抽取 ---------- */
+const SYS_ASSET = `你是短剧美术指导。从剧本里穷举需要先立住的资产，只输出 JSON。
+铁律：宁多勿漏。剧本里出现的所有地点、所有明确点名的物品都要列出来，哪怕只出现一次；要不要生成由操作者决定，不是你决定，所以不许替操作者省略。
+1. scenes：剧本里的所有地点，两类都要：①每条场次行（地点 日/夜 内/外）的地点各算一个；②画面描述或台词里点名提到、但没有独立场次的地点（如「戏台」「后台」「村口」「高铁站」）也要列出。
+2. props：画面或台词里明确点名的物品与道具（抹布、戏服、手提包、胡琴、锣、行李箱这类）。拿不准算不算道具的也列出来，由操作者取舍。
+3. characters：所有出镜角色（人是人，花是花——非人主角也放这里，但 desc 必须写它本来的形态，不许写成人的样子）。给 name、desc（人或拟人角色写年龄/身份/外貌/服装，动植物器物写形态特征，写成可直接出图的描述，30-60 字）、变装（如剧情有换装，列变装名）。
+4. desc 要具体可见（陈设、光线、时代感、材质），不写情绪词。
+5. 时代感只照剧本写的来：剧本没有明确写年代、旧、破，就按当下的、干净整洁、保养良好的样子推断，不许自行做旧——斑驳、发霉、半旧、破败、褪色这类词，没有剧本依据就不许出现在 desc 里。
+6. 剧本没细写的信息按其时代与地域合理推断，不留空。
+输出：{"characters":[{"name":"","desc":"","变装":[]}],"scenes":[{"name":"","desc":""}],"props":[{"name":"","desc":""}]}`;
+
+let ASSETS = null;
+
+/* AI 配音色：按角色描述给一条可直接用的音色设定，生成后就在框里，随手可改 */
+const SYS_VOICE = `你是配音导演。根据角色的身份与外貌描述，给一条音色设定，只输出这一句话，不要解释、不要引号、不要前后缀。
+格式：年龄感／音高／沙哑度／口音／语速，末尾加两三个质感词。
+例：中年／偏低／略沙／皖南口音／语速缓，尾音沉，气声多。
+要与角色身份匹配：老人低沉带沙、孩童清亮、青年干净利落；口音按剧本地域合理推断；整句不超过 30 字。`;
+
+window.genVoice = async (kind, i) => {
+  const a = ASSETS[kind][i];
+  status($('#st2'), `正在为「${a.name}」配音色…`);
+  try {
+    const out = await chat(SYS_VOICE, `角色：${a.name}。描述：${a.desc}`);
+    a.voice = String(out).trim().replace(/^["'「『]+|["'」』。]+$/g, '');
+    renderAssets();
+    status($('#st2'), `「${a.name}」的音色配好了，框里可以直接改；有台词的镜出片时会自动带上。`);
+  } catch (e) { status($('#st2'), '音色生成失败：' + e.message); }
+};
+
+function renderAssets() {
+  const box = (title, list, kind) => {
+    list = list || [];
+    const cards = list.map((a, i) => {
+      const st = !a.img ? ['warn', '未配置'] : (a.lock ? ['', '已锁定'] : ['warn', '草稿']);
+      return `
+      <div class="asset" id="as-${kind}-${i}">
+        <div class="nm"><span>${esc(a.name)}</span><span class="tag ${st[0]}">${st[1]}</span><button class="del" title="删除" onclick="delAsset('${kind}',${i})">×</button></div>
+        <div class="ds" id="ds-${kind}-${i}">${esc(a.desc)}</div>
+        ${a.img ? `<img src="${a.img}" alt="" style="cursor:zoom-in" title="点开看大图" onclick="viewImg(this.src)">` : ''}
+        ${kind === 'characters' ? `<div style="display:flex;gap:6px;margin-top:4px">
+          <input class="voice" style="flex:1;min-width:0" placeholder="音色：年龄/音高/沙哑度/口音/语速" value="${esc(a.voice || '')}" onchange="setVoice('${kind}',${i},this.value)">
+          <button class="btn ghost cost" style="padding:5px 9px;font-size:11.5px;margin:0;flex:none" title="让 AI 按角色描述配一条音色，生成后就在框里，随手可改" onclick="genVoice('${kind}',${i})">✦ 音色</button></div>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+          <button class="btn ghost" style="padding:6px 10px;font-size:12px" onclick="editAsset('${kind}',${i})">编辑</button>
+          <button class="btn ghost cost" style="padding:6px 10px;font-size:12px" onclick="genAsset('${kind}',${i})">${a.img ? '重新生成' : '生成形象'}</button>
+          ${a.img ? `<button class="btn ${a.lock ? 'ghost' : ''}" style="padding:6px 10px;font-size:12px" onclick="toggleLock('${kind}',${i})">${a.lock ? '解锁' : '锁定'}</button>` : ''}
+        </div>
+      </div>`; }).join('');
+    const addForm = `
+      <div class="asset add">
+        <input id="addn-${kind}" placeholder="名称，如：戏台" style="width:100%">
+        <textarea id="addd-${kind}" rows="2" placeholder="描述：外貌/陈设/光线，写成可直接出图的描述，30-60 字" style="width:100%"></textarea>
+        <button class="btn ghost" style="margin:0;padding:6px 10px;font-size:12px;width:100%" onclick="addAsset('${kind}')">＋ 添加${title.slice(0, 2)}</button>
+      </div>`;
+    return `<div class="card"><h4>${title}（${list.length}）　<button class="btn ghost" style="margin:0;padding:4px 10px;font-size:12px" onclick="genAllAssets('${kind}')" ${list.length ? '' : 'disabled'}>生成本组全部</button></h4>
+      <div class="grid">${cards}${addForm}</div></div>`;
+  };
+  const all = [...ASSETS.characters, ...ASSETS.scenes, ...ASSETS.props];
+  const lit = all.filter(a => a.img).length, locked = all.filter(a => a.lock).length;
+  const bar = `<div class="card" style="background:var(--acc2);border-color:#CFE0DA">
+    <b>资产状态</b>：${all.length} 项，已出形象 ${lit}，已锁定 ${locked}。
+    <span style="color:var(--mut);font-size:12.5px">锁定＝这张脸和这段描述不再改，拆镜后逐镜逐字复制进提示词；没锁的会被开工检查拦下来。</span>
+    <div style="margin-top:6px">
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" onclick="lockAll(1)">有图的全部锁定</button>
+      <button class="btn ghost" style="padding:5px 10px;font-size:12px" onclick="lockAll(0)">全部解锁</button>
+    </div></div>`;
+  $('#out2').innerHTML = bar +
+    box('角色', ASSETS.characters, 'characters') +
+    box('场景', ASSETS.scenes, 'scenes') +
+    box('道具', ASSETS.props, 'props');
+}
+
+window.lockAll = v => {
+  let n = 0;
+  [...ASSETS.characters, ...ASSETS.scenes, ...ASSETS.props].forEach(a => {
+    if (a.img) { a.lock = !!v; n++; }
+  });
+  renderAssets();
+  status($('#st2'), v ? `已锁定 ${n} 项，可以进分镜了` : `已全部解锁，${n} 项回到草稿`);
+};
+
+window.delAsset = (kind, i) => {
+  ASSETS[kind].splice(i, 1);
+  renderAssets();
+};
+
+/* 锁定 = 这个形象和这段描述不再改，之后逐镜逐字复制进提示词。
+   没锁的资产，拆完镜会被开工检查拦下来。 */
+/* 音色也当资产：一次写死，每镜照抄。多镜分开生时，这是压住漂移最便宜的一手。 */
+window.setVoice = (kind, i, v) => {
+  ASSETS[kind][i].voice = String(v || '').trim();
+  status($('#st2'), ASSETS[kind][i].voice
+    ? `「${ASSETS[kind][i].name}」的音色已记下，带这台词的镜会照抄这段。`
+    : `「${ASSETS[kind][i].name}」的音色清空了`);
+};
+
+function allAssets() {
+  return ASSETS ? [...(ASSETS.characters || []), ...(ASSETS.scenes || []), ...(ASSETS.props || [])] : [];
+}
+
+/* 把本镜用到的角色音色描述拼成一行 */
+function voiceLine(names) {
+  if (!ASSETS || !Array.isArray(names)) return '';
+  const hit = names.map(n => allAssets().find(a => a.name === n)).filter(a => a && a.voice);
+  return hit.length ? '音色：' + hit.map(a => `${a.name}＝${a.voice}`).join('；') : '';
+}
+
+/* 画外音判定：语气里带这些词就不算画内，不写口型 */
+const OFF_FRAME = /画外|画外音|旁白|独白|VO|OS|内心|电话|广播/i;
+
+/* 一镜 → 可直接送到出片台的提示词。
+   核心是两件事：让模型知道谁在开口（不然嘴不动），以及音色跟着人物一路带过去。 */
+function buildShotPrompt(s) {
+  const lines = parseLines(s.lines);
+  const inFrame = lines.filter(l => !OFF_FRAME.test(l.tone || ''));
+  const offFrame = lines.filter(l => OFF_FRAME.test(l.tone || ''));
+  const names = Array.isArray(s.asset) ? s.asset : [];
+  const cast = names.filter(n => ASSETS && (ASSETS.characters || []).some(c => c.name === n));
+
+  const head = `【${s.no}】${s.dur}秒｜${s.scale || ''}｜${s.view || '平视'}｜${s.move || '固定机位'}`
+    + (s.focal || s.light ? `｜${[s.focal, s.light].filter(Boolean).join('｜')}` : '');
+
+  const out = [head, `画面：${s.must || ''}`, `不要出现：${s.mustnt || ''}`];
+
+  if (cast.length) {
+    const who = cast.map(n => {
+      const c = (ASSETS.characters || []).find(x => x.name === n) || {};
+      return c.desc ? `${n}（${String(c.desc).replace(/\s+/g, ' ')}）` : n;
+    }).join('；');
+    const talking = inFrame.map(l => l.role).filter((v, i, a) => v && a.indexOf(v) === i && cast.includes(v));
+    const others = cast.filter(n => !talking.includes(n));
+    const backTo = /背对|背影|背身|背向/.test(s.must || '');
+    if (talking.length) {
+      const lip = backTo
+        ? '背对镜头说话，肩膀与头随说话有轻微起伏，不要僵住'
+        : '脸要看得见，不要背对镜头说话';
+      out.push(`人物：${who}。这一镜${talking.join('和')}在开口讲话，嘴唇有清楚的张合，口型跟着台词走，说话时脸上有反应；${lip}。`
+        + (others.length ? `${others.join('和')}不出声，只是听着。` : ''));
+    } else {
+      out.push(`人物：${who}。这一镜没人说话，不要出现说话的口型。`);
+    }
+  }
+
+  inFrame.forEach(l => out.push(`台词（画内）：${l.role}：「${l.text}」` + (l.tone ? `　语气：${l.tone}` : '')));
+  if (inFrame.length) out.push('按上面写的语气说，像平常说话那样，不要额外加戏、不要夸张的表情。');
+  const vl = voiceLine(names);
+  if (vl) out.push(vl);
+  offFrame.forEach(l => out.push(`画外音（人不在画里，嘴不动）：${l.role}：「${l.text}」` + (l.tone ? `　语气：${l.tone.replace(OFF_FRAME, '').replace(/^[·、\s]+/, '')}` : '')));
+
+  if (s.sfx) out.push(`环境音：${s.sfx}`);
+  if (s.anchor) out.push(`连续性：${s.anchor}`);
+  out.push('全片只禁 BGM 与字幕。');
+  return out.filter(Boolean).join('\n');
+}
+
+/* 这一镜最终拿去出片的提示词：手改过的优先，没改过就用自动拼的 */
+function shotPromptOf(s) {
+  return (s.prompt && String(s.prompt).trim()) ? String(s.prompt) : buildShotPrompt(s);
+}
+
+/* 台词与时长合不合：按每秒 3.5 字估算。实测带「语速慢」的 10 字念了快 4 秒，慢片按这个尺更保险 */
+function lineBudget(lines, dur) {
+  const n = parseLines(lines).reduce((a, l) => a + String(l.text || '').replace(/[，。！？、…—\s]/g, '').length, 0);
+  const cap = Math.round((Number(dur) || 0) * 3.5);
+  return { n, cap, over: n > cap };
+}
+
+
+window.toggleLock = (kind, i) => {
+  const a = ASSETS[kind][i];
+  if (!a.img) return status($('#st2'), '还没出形象，先点「生成形象」');
+  a.lock = !a.lock;
+  renderAssets();
+  status($('#st2'), a.lock
+    ? `「${a.name}」已锁定。往后每一镜都用这张脸、这段描述，不再变。`
+    : `「${a.name}」已解锁，变回草稿，开工检查会拦它。`);
+};
+
+window.addAsset = kind => {
+  const name = ($('#addn-' + kind).value || '').trim();
+  const desc = ($('#addd-' + kind).value || '').trim();
+  if (!name || !desc) return status($('#st2'), '名称和描述都要填，描述写成可直接出图的那句话');
+  ASSETS[kind].push({ name, desc });
+  renderAssets();
+  status($('#st2'), `已添加「${name}」，记得点「生成形象」`);
+};
+
+/* 资产描述可以直接改：抽取抽得不准、想加一句关键细节，都在这一处改 */
+window.editAsset = (kind, i) => {
+  const a = ASSETS[kind][i];
+  const box = document.getElementById('ds-' + kind + '-' + i);
+  if (!box) return;
+  box.innerHTML = `<textarea id="edta-${kind}-${i}" rows="3" style="width:100%;font-size:12.5px;line-height:1.6">${esc(a.desc)}</textarea>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <button class="btn" style="padding:4px 10px;font-size:12px" onclick="saveAsset('${kind}',${i})">保存描述</button>
+      <button class="btn ghost" style="padding:4px 10px;font-size:12px" onclick="renderAssets()">取消</button>
+    </div>`;
+  const ta = box.querySelector('textarea');
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+};
+
+window.saveAsset = (kind, i) => {
+  const a = ASSETS[kind][i];
+  const ta = document.getElementById('edta-' + kind + '-' + i);
+  const v = (ta.value || '').trim();
+  if (!v) return status($('#st2'), '描述不能是空的；不想改就点「取消」');
+  a.desc = v;
+  renderAssets();
+  status($('#st2'), a.lock
+    ? `「${a.name}」的描述已改。它还锁着——旧图和旧描述已经对不上，建议重新生成形象、看着对了再锁一次。`
+    : `「${a.name}」的描述已改，出图按新描述来`);
+};
+
+window.genAllAssets = async kind => {
+  const list = ASSETS[kind] || [];
+  const todo = list.filter(a => !a.img).length;
+  status($('#st2'), `本组还有 ${todo} 张没出图，逐张生成中…（切到别的步骤看别的，这里跑完会自动落下来）`);
+  for (let i = 0; i < list.length; i++) {
+    if (!list[i].img) await genAsset(kind, i);
+  }
+  status($('#st2'), '本组生成完毕');
+};
+
+window.genAsset = async (kind, i) => {
+  const a = ASSETS[kind][i];
+  status($('#st2'), `正在生成「${a.name}」（${styleLabel()}）…`);
+  try {
+    /* 人按设定稿出（三视图＋表情）；非人主角（花、动物、器物）按它本来的形态出，
+       不许长出人脸人手——雏菊就该是雏菊的样子 */
+    const looksHuman = /女|男|孩|爷|奶|妈|爸|郎|汉|少年|青年|老者|人形|拟人/.test(a.desc)
+      || /\d+\s*岁|十几|二十|三十|四十|五十|六十|七十|八十/.test(a.desc);
+    const extra = kind !== 'characters'
+      ? '场景概念图，无人。'
+      : looksHuman
+        ? '人物设定稿：同一角色、同一套服装，一张图里并排三视图（正面全身、侧面全身、背面全身），顶部加一行大头表情（平静、微笑、惊讶、悲伤），纯色浅背景，人物完整不裁切。'
+        : '主体形象设定图：同一形象的正面、侧面、背面三个角度并排，纯色浅背景，主体完整不裁切；严格保持它本来的自然形态，植物就是植物、动物就是动物、器物就是器物，不拟人化，不长人脸、不长人手、不穿衣服。';
+    const url = await genImage(`${a.desc}。${extra}${styleSuffix()}，无文字无水印。`);
+    a.img = url;
+    a.lock = false;   // 新图回到草稿，确认像了再锁
+    renderAssets();
+    status($('#st2'), `「${a.name}」已出形象。看着对就点「锁定」，锁定后逐镜沿用不再变。`);
+  } catch (e) { status($('#st2'), '出图失败：' + e.message); }
+};
+
+$('#btnAssets').onclick = async () => {
+  const t = $('#script1').value.trim() || $('#script0').value.trim();
+  if (!t) return status($('#st2'), '先回上一步贴剧本');
+  status($('#st2'), '抽取资产清单…');
+  try {
+    const txt = await chat(SYS_ASSET, t, 0.2);
+    ASSETS = parseJSON(txt);
+    ASSETS.characters = ASSETS.characters || [];
+    ASSETS.scenes = ASSETS.scenes || [];
+    ASSETS.props = ASSETS.props || [];
+    renderAssets();
+    const n = ASSETS.characters.length + ASSETS.scenes.length + ASSETS.props.length;
+    status($('#st2'), `穷举到 ${n} 项：角色 ${ASSETS.characters.length}、场景 ${ASSETS.scenes.length}、道具 ${ASSETS.props.length}。都列在这里了，挑着生成，缺的可以自己添，也可以删掉不要的。`);
+  } catch (e) { status($('#st2'), '出错：' + e.message); }
+};
+
+/* ---------- 拆镜 ---------- */
+const SYS_SPLIT = `你是资深短片编导的分镜助手。把剧本拆成逐镜数据，只输出 JSON。
+铁律：
+1. 一镜一件事，动作不靠台词解释。多动作写成“先…再…最后”。
+2. 每镜十字段：镜号、场次、时长（秒）、景别、视角、运镜、画面必须有、绝对不能有、台词、音效。
+2b. 另外补五个进阶字段，缺一个都算没写完：focal（焦距，毫米，如 35mm／50mm／85mm）、light（光向与光比，相对本机位写，如「左后方窗光，光比 3:1」）、anchor（连续性锚点，点名本镜必须与前后镜一致的具体物，如「小满左手腕的银镯」）、risk（风险等级：绿／黄／红，黄红要能说出会崩在哪）、note（Gen note：这一镜模型最可能错的那一件事，以及错了怎么拆）。
+3. 视角：平视/侧视/俯视/仰视/过肩/主观。
+4. “画面必须有”写具体可见的东西（人、动作、光、物），不写情绪词、不写解说腔。
+5. “绝对不能有”写成唯一性句（画面中仅有……），不写否定句。
+6. AI 五弱项主动写进“绝对不能有”：不给双手互动的特写、不给清晰文字、不给张嘴说话的正面特写（除台词必要）、不给屏幕入画、不用延时与分机位。
+7. 台词照写：无台词写“无”，有则写「语气｜角色名：台词」。台词必须有，不许为了画面干净删掉。
+7b. 每条台词都要分清画内还是画外。人在画面里开口的，照上面写；人不在画面里（旁白、电话、广播、回忆里的声音）的，在语气前加“画外”，写成「画外｜角色名：台词」或「画外·低沉｜角色名：台词」。分不清，就当人在画面里开口。
+7c. 有画内台词的镜，“画面必须有”里必须点名这一镜是这个人在开口讲话（如“小满侧脸朝门口说话，嘴在动”），并且 asset 里必须有这个角色。少这一句，生成时人物会闭嘴发呆，口型不会动。
+7d. 台词长短要合得上时长：中文口语约每秒四到五字，5 秒的镜最多二十来字。超了就把台词拆到下一镜，或延长本镜（最长 10 秒）。宁可多切一镜，不要让人赶台词。
+8. 音效照写：本镜环境音与拟音，写实具体（如“布料摩擦”“暗扣轻响”）。台词与环境音都要，只禁 BGM。
+9. 单镜 3-6 秒，总长对齐剧本标注。
+10. 动作合并不拆镜：同空间、同机位、因果连续的动作用一条生成（≤10 秒、≤2 个动作），“画面必须有”按“先…再…”写顺序；换空间/换机位/需卡点才切镜，并在“绝对不能有”加“画面中仅有单一固定机位、无镜头切换”。
+11. 若已提供资产清单，每镜加 asset 字段，列出本镜用到的角色/场景/道具名，必须与资产清单里的名字完全一致。
+12. 时长按「一镜一个动作」定：一个动作 3-6 秒；同机位因果连续的两个动作才可到 10 秒。宁可多切一镜，不要在一镜里塞三个动作。
+输出：{"scenes":[{"no":"1-1","scene":"1-1","dur":5,"scale":"中景","view":"平视","move":"固定","focal":"50mm","light":"左后方窗光，光比 3:1","must":"…","mustnt":"画面中仅有…","lines":"无","sfx":"…","anchor":"小满左手腕的银镯","risk":"绿","note":"…","asset":["小满","院子"]}]}`;
+
+let SCENES = null, FEED = null, BJSHOTS = null, LAST_SCORE = null;
+
+/* ---------- 直接出片：选镜、提交、轮询 ---------- */
+let JOBS = [];                                  // [{no, taskId, status, videoUrl, model, res, dur, prompt, msg}]
+const PICK = new Set();                         // 勾选了哪几镜
+let VMODELS = [], VBASE = 108900;               // 模型档位与基准，进页面时拉一次
+
+function saveJobs() { try { localStorage.setItem(jobsKey(), JSON.stringify(JOBS)); } catch (e) {} }
+function loadJobs() { try { JOBS = JSON.parse(localStorage.getItem(jobsKey()) || '[]'); } catch (e) { JOBS = []; } }
+/* 出片任务按剧本指纹分开存：换剧本各看各的，谁也不串谁的戏 */
+function jobsKey() { try { return 'v4:jobs:' + (localStorage.getItem('v4:fid') || ''); } catch (e) { return 'v4:jobs'; } }
+function jobOf(no) { return JOBS.find(j => String(j.no) === String(no)); }
+
+/* 拆镜规则可改：编导自己有一套尺，允许整套替换，存本地，空着就用默认 */
+function splitRules() {
+  try { return (localStorage.getItem('v4:splitRules') || '').trim() || SYS_SPLIT; } catch (e) { return SYS_SPLIT; }
+}
+
+/* 资产护照：拆镜时不能只把名字给模型，得把「长什么样、什么声音」一起给。
+   它不知道小满的外貌和音色，就没法在画面里写清她，也没法判断这一镜是不是她开口。 */
+function assetHint() {
+  if (!ASSETS) return '';
+  const names = [...ASSETS.characters, ...ASSETS.scenes, ...ASSETS.props].map(a => a.name);
+  const ch = (ASSETS.characters || []).map(a =>
+    `- ${a.name}｜外貌：${a.desc || '未填'}${a.voice ? '｜音色：' + a.voice : '｜音色：未填'}`).join('\n');
+  const sc = (ASSETS.scenes || []).map(a => `- ${a.name}｜${a.desc || '未填'}`).join('\n');
+  const pr = (ASSETS.props || []).map(a => `- ${a.name}｜${a.desc || '未填'}`).join('\n');
+  return '\n【资产护照】asset 字段只能从这些名字里选，不许新造。\n'
+    + (ch ? '角色（外貌与音色＝定妆照，写进画面时逐字照抄，不许改写也不许概括）：\n' + ch + '\n' : '')
+    + (sc ? '场景：\n' + sc + '\n' : '')
+    + (pr ? '道具：\n' + pr + '\n' : '')
+    + '【台词音色】只要这一镜有角色开口，台词就要写清是谁说的；asset 里必须有这个角色。'
+    + '音色不必写进 lines（音色跟着人物走，出片时自动带），但画面必须有里要写明这一镜是他在开口讲话。';
+}
+
+/* 把这一镜引用的资产描述拼回提示词——这是「资产先行」真正兑现的地方：
+   同一角色、同一场景，每一镜都带着同一段外貌与陈设描述，脸和房间才不会每次都换。 */
+function assetDesc(names) {
+  if (!ASSETS || !Array.isArray(names) || !names.length) return '';
+  const all = [...ASSETS.characters, ...ASSETS.scenes, ...ASSETS.props];
+  const hit = names.map(n => all.find(a => a.name === n)).filter(Boolean);
+  if (!hit.length) return '';
+  return '【统一资产设定，必须严格一致】' + hit.map(a => `${a.name}：${a.desc}`).join('；') + '。';
+}
+
+/* ---------- 开工检查：拆完镜先拦，别把钱花在配置不全的镜头上 ---------- */
+function gateCheck() {
+  const all = ASSETS ? [...ASSETS.characters, ...ASSETS.scenes, ...ASSETS.props] : [];
+  const byName = {};
+  all.forEach(a => { byName[a.name] = a; });
+  const rows = [];
+  let problem = 0, total = 0;
+  SCENES.forEach(s => {
+    const names = Array.isArray(s.asset) ? s.asset : [];
+    const dur = Number(s.dur) || 0;
+    total += dur;
+    const issues = [];
+    if (!names.length) issues.push('没挂资产');
+    const miss = names.filter(n => !byName[n]);
+    if (miss.length) issues.push('名字对不上：' + miss.join('、'));
+    const draft = names.filter(n => byName[n] && !byName[n].lock);
+    if (draft.length) issues.push('未锁定：' + draft.join('、'));
+    if (dur < 2 || dur > 10) issues.push('时长 ' + dur + 's 越界（2-10）');
+    if (!s.lines) issues.push('台词空着（没有也要写「无」）');
+    if (!s.sfx) issues.push('音效空着');
+    if (s.mustnt && !/仅有|只有|单一/.test(s.mustnt)) issues.push('禁止项没写成唯一性句');
+    if (s.risk && /红/.test(s.risk)) issues.push('风险标了红：' + (s.note || '没写会崩在哪'));
+    /* 音色跟着人物走：有画内台词，人物就必须有音色，不然十几镜分开生，各唱各的调 */
+    const spoken = parseLines(s.lines).filter(l => !OFF_FRAME.test(l.tone || '')).map(l => l.role).filter((v, i, a) => v && a.indexOf(v) === i);
+    const noVoice = spoken.filter(r => byName[r] && !byName[r].voice);
+    if (noVoice.length) issues.push('没写音色：' + noVoice.join('、'));
+    const ghost = spoken.filter(r => !byName[r]);
+    if (ghost.length) issues.push('台词里的角色不在资产里：' + ghost.join('、'));
+    const lb = lineBudget(s.lines, s.dur);
+    if (lb.over) issues.push(`台词 ${lb.n} 字，${dur} 秒只够 ${lb.cap} 字`);
+    if (issues.length) problem++;
+    rows.push({ no: s.no, issues });
+  });
+  return { rows, problem, total, n: SCENES.length };
+}
+
+function renderGate() {
+  if (!SCENES) return '';
+  const g = gateCheck();
+  const head = g.problem === 0
+    ? `<div class="tag">全部可开工</div> ${g.n} 镜，共 ${g.total} 秒，挂的资产都已锁定。`
+    : `<div class="tag bad">${g.problem} 镜还不能开工</div> ${g.n} 镜，共 ${g.total} 秒。先补下面这几行，再批量生视频。`;
+  const bad = g.rows.filter(r => r.issues.length);
+  const body = bad.length ? `<table><tr><th style="width:80px">镜号</th><th>待修</th></tr>
+      ${bad.map(r => `<tr><td><b>${esc(r.no)}</b></td><td>${r.issues.map(esc).join('；')}</td></tr>`).join('')}</table>`
+    : `<div style="color:var(--mut);font-size:12.5px;margin-top:6px">生成前的检查都过了：资产齐、名字对得上、时长在范围内、台词和音效都写了、禁止项是唯一性句。</div>`;
+  return `<div class="card"><h4>开工检查</h4><div>${head}</div>${body}</div>`;
+}
+
+function renderScenes() {
+  const rows = SCENES.map(s => {
+    const risk = s.risk || '';
+    const riskTag = /红/.test(risk) ? 'bad' : (/黄/.test(risk) ? 'warn' : '');
+    const lb = lineBudget(s.lines, s.dur);
+    const lbTag = lb.over ? `<span class="tag bad" style="margin:0 0 0 4px" title="按每秒 3.5 字估，这一镜只有 ${s.dur} 秒">台词偏长</span>` : '';
+    const pf = s.prompt ? promptFields(s.prompt) : null;
+    const j = jobOf(s.no);
+    const jTag = j
+      ? (j.status === 'done' ? `<span class="tag" title="点下面的出片任务看片">已出片</span>`
+        : j.status === 'failed' ? `<span class="tag bad" title="${esc(j.msg || '')}">失败</span>`
+          : `<span class="tag warn">生成中</span>`)
+      : '';
+    return `
+    <tr>
+      <td>
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+          <input type="checkbox" data-no="${esc(s.no)}" ${PICK.has(String(s.no)) ? 'checked' : ''} onchange="togglePick('${esc(s.no)}',this.checked)" style="width:auto;margin:0;flex:none">
+          <b>${esc(s.no)}</b>
+        </label>
+        <div style="color:var(--mut);font-size:11.5px">${(s.asset || []).map(a => '@' + esc(a)).join(' ') || '<span class="tag warn" style="margin:0">无资产</span>'}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn cost" style="margin:0;padding:3px 9px;font-size:11px" onclick="genOne('${esc(s.no)}')">出片</button>
+          <button class="btn ghost" style="margin:0;padding:3px 8px;font-size:11px" onclick="editPrompt('${esc(s.no)}')">提示词</button>
+          <button class="btn ghost" style="margin:0;padding:3px 8px;font-size:11px" onclick="sendToGen('${esc(s.no)}')">→ 出片台</button>
+        </div>
+        ${s.prompt ? '<div style="color:var(--acc);font-size:11.5px;margin-top:3px">提示词已改（改过的行显示在对应列）</div>' : ''}
+        ${s.kf ? '<div style="color:var(--acc);font-size:11.5px;margin-top:3px">已有首帧</div>' : ''}
+        <div id="jt-${esc(s.no)}" style="margin-top:4px">${jTag}</div>
+      </td>
+      <td>${esc(s.dur)}s</td>
+      <td>${esc(s.scale)}／${esc(s.view || '')}／${esc(s.move || '')}
+        ${s.focal || s.light ? `<div style="color:var(--mut);font-size:11.5px">${esc(s.focal || '')}${s.focal && s.light ? '｜' : ''}${esc(s.light || '')}</div>` : ''}</td>
+      <td>${pf
+        ? `${pf.hua.length ? pf.hua.map(esc).join('<br>') : `${esc(s.must)}<br><span style="color:var(--bad)">${esc(s.mustnt)}</span>`}<div style="color:var(--acc);font-size:11px;margin-top:4px">↑ 改后的画面与禁止项，出片按这一版走</div>`
+        : `${esc(s.must)}<br><span style="color:var(--bad)">${esc(s.mustnt)}</span>`}</td>
+      <td>${pf
+        ? `${pf.taici.length ? pf.taici.map(esc).join('<br>') : '<span style="color:var(--mut)">—</span>'}<div style="color:var(--acc);font-size:11px;margin-top:4px">↑ 改后的台词与音效</div>`
+        : `${esc(s.lines)}${lbTag}<br><span style="color:var(--mut)">${esc(s.sfx)}</span>
+        ${lb.n ? `<div style="color:${lb.over ? 'var(--bad)' : 'var(--mut)'};font-size:11.5px">台词 ${lb.n} 字／${esc(s.dur)} 秒约容 ${lb.cap} 字</div>` : ''}`}</td>
+      <td style="font-size:12px">${s.anchor ? '锚点：' + esc(s.anchor) : '<span style="color:var(--mut)">—</span>'}
+        ${s.note ? `<div style="color:var(--mut);margin-top:4px">注意：${esc(s.note)}</div>` : ''}
+        ${risk ? `<div style="margin-top:4px"><span class="tag ${riskTag}">风险${esc(risk)}</span></div>` : ''}</td>
+      <td id="jc-${esc(s.no)}">${jobCell(jobOf(s.no), s.no)}</td>
+    </tr>`; }).join('');
+  const total = SCENES.reduce((a, s) => a + (Number(s.dur) || 0), 0);
+  const qn = queueCount();
+  $('#out3').innerHTML = renderGate() + `<div class="card"><h4>分镜表（${SCENES.length} 镜／共 ${total} 秒）
+      <button class="btn ghost" style="margin:0 0 0 8px;padding:4px 10px;font-size:12px" onclick="sendAllToGen()">全部送出片台</button>
+      ${qn ? `<button class="btn ghost" style="margin:0;padding:4px 10px;font-size:12px" onclick="clearQueue()">清空队列（${qn}）</button>` : ''}
+      <a href="/gen.html" style="font-size:12.5px;color:var(--acc);margin-left:8px">打开出片台 ↗</a></h4>
+    <div class="row" style="margin:6px 0 4px">
+      <label style="font-size:13px;color:var(--mut)">模型</label>
+      <select id="gm" style="width:auto" onchange="setG('model',this.value)">${vmodelOptions()}</select>
+      <label style="font-size:13px;color:var(--mut)">分辨率</label>
+      <select id="gr" style="width:auto" onchange="setG('res',this.value)">
+        <option value="480p"${GSET.res === '480p' ? ' selected' : ''}>480p 试镜</option>
+        <option value="720p"${GSET.res !== '480p' ? ' selected' : ''}>720p 定稿</option>
+      </select>
+      <button class="btn cost" id="btnGenPick" style="margin:0" onclick="genPick()">生成选中</button>
+      <button class="btn cost" id="btnGenAll" style="margin:0" onclick="genAll()">一键生成全部</button>
+    </div>
+    <div class="status" id="genCost"></div>
+    <div class="tbl-wrap"><table><tr><th style="width:96px"><label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-weight:600">
+        <input type="checkbox" style="width:auto;margin:0;flex:none" onchange="pickAll(this.checked)">镜号</label></th><th style="width:48px;white-space:nowrap">时长</th><th style="width:120px">景别/视角/运镜</th><th>画面必须有 / 绝对不能有</th><th style="width:170px">台词 / 音效</th><th style="width:160px">锚点 / 注意 / 风险</th><th style="width:180px">出片</th></tr>${rows}</table></div>
+    <div class="slidehint">表格宽，可以左右滑。出片那一列直接播，变了形的点「重出」。</div>
+    <div id="jobBoard"></div>
+    <div class="status">「出片」是用拼好的整条提示词直接提交：有首帧就用首帧，没有就拿这一镜的角色形象图当参考，都没有才纯文字生成。想改哪一句就点「提示词」，改完出片按你那一版走。要多版去出片台抽。</div></div>`;
+  renderJobs();
+  updateGenBtns();
+}
+
+/* ---------- 直接出片 ---------- */
+let VDEFAULT = '';
+const GSET = (() => {
+  try { return Object.assign({ model: '', res: '720p' }, JSON.parse(localStorage.getItem('v4:gset') || '{}')); }
+  catch (e) { return { model: '', res: '720p' }; }
+})();
+
+function setG(k, v) {
+  GSET[k] = v;
+  try { localStorage.setItem('v4:gset', JSON.stringify(GSET)); } catch (e) {}
+  updateGenBtns();
+}
+function gModel() {
+  if (!VMODELS.length) return null;
+  return VMODELS.find(m => m.id === GSET.model) || VMODELS.find(m => m.id === VDEFAULT) || VMODELS[0];
+}
+function vmodelOptions() {
+  if (!VMODELS.length) return '<option value="">默认模型</option>';
+  const cur = (gModel() || {}).id;
+  return VMODELS.map(m => `<option value="${m.id}"${m.id === cur ? ' selected' : ''}>${esc(m.label)}</option>`).join('');
+}
+
+/* 按每镜自己的时长算，比一刀切准 */
+function estFor(list) {
+  const m = gModel();
+  if (!m) return null;
+  let total = 0;
+  list.forEach(s => { total += Math.round(m.tokens5s * (Number(s.dur) || 5) / 5); });
+  return { m, total };
+}
+
+window.togglePick = (no, on) => {
+  const k = String(no);
+  if (on) PICK.add(k); else PICK.delete(k);
+  updateGenBtns();
+};
+window.pickAll = on => {
+  PICK.clear();
+  if (on) (SCENES || []).forEach(s => PICK.add(String(s.no)));
+  renderScenes();
+};
+
+function updateGenBtns() {
+  const all = SCENES || [];
+  const pick = all.filter(s => PICK.has(String(s.no)));
+  const b1 = $('#btnGenPick'), b2 = $('#btnGenAll'), box = $('#genCost');
+  if (b1) { b1.textContent = `生成选中（${pick.length}）`; b1.disabled = !pick.length; }
+  if (b2) { b2.textContent = `一键生成全部（${all.length}）`; b2.disabled = !all.length; }
+  if (!box) return;
+  const e1 = estFor(pick), e2 = estFor(all);
+  if (!e1 || !e2) { box.textContent = '模型档位还没读到，出片会走服务端默认档。'; return; }
+  const fmt = n => n.toLocaleString();
+  box.innerHTML = `按 <b>${esc(e1.m.label)}</b>／${esc(GSET.res)} 估：`
+    + `选中 ${pick.length} 镜约 <b>${fmt(e1.total)}</b> tokens`
+    + `｜全部 ${all.length} 镜约 <b>${fmt(e2.total)}</b> tokens`
+    + `　<span style="color:var(--mut)">站点不给每条实扣数，这是按倍率折算的估算。480p 实扣应更低，但低多少站上不报。</span>`;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* 这一镜拿什么当图：有首帧用首帧，没有就把在场角色的形象图当参考，再没有才纯文字 */
+async function shotImages(s) {
+  const raw = [];
+  if (s.kf) raw.push(s.kf);
+  else {
+    (s.asset || []).forEach(n => {
+      if ((ASSETS && ASSETS.characters || []).some(c => c.name === n)) {
+        const a = allAssets().find(x => x.name === n);
+        if (a && a.img) raw.push(a.img);
+      }
+    });
+  }
+  const out = [];
+  for (const u of raw.slice(0, 3)) {
+    if (/^https?:\/\//i.test(u)) { out.push(u); continue; }
+    if (/^data:image\//i.test(u)) {
+      try {
+        const r = await fetch('/api/clone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataUrl: u }) });
+        const d = await r.json();
+        if (d.url) out.push(d.url);
+      } catch (e) {}
+    }
+  }
+  return out;
+}
+
+function jobTagOf(j) {
+  if (!j) return '';
+  if (j.status === 'done') return '<span class="tag">已出片</span>';
+  if (j.status === 'failed') return `<span class="tag bad" title="${esc(j.msg || '')}">失败</span>`;
+  if (j.status === 'submitting') return '<span class="tag warn">提交中</span>';
+  return '<span class="tag warn">生成中</span>';
+}
+
+function updateJobTags() {
+  (SCENES || []).forEach(s => {
+    const el = document.getElementById('jt-' + s.no);
+    if (el) el.innerHTML = jobTagOf(jobOf(s.no));
+    refreshJobCell(s.no);                     // 表格最右那格也要跟着变，别一处新一处旧
+  });
+}
+
+/* 表格「出片」那一格：出来了就地播，没出来给状态 */
+function jobCell(j, no) {
+  if (!j) return '<span style="color:var(--mut);font-size:12px">—</span>';
+  if (j.status === 'done' && j.videoUrl) {
+    return `<video src="${esc(j.videoUrl)}" controls preload="metadata" playsinline style="width:100%;border-radius:6px;display:block;background:#111"></video>
+      <div style="display:flex;gap:5px;margin-top:5px;align-items:center;flex-wrap:wrap">
+        <button class="btn cost" style="padding:2px 8px;font-size:11px;margin:0" onclick="regen('${esc(no)}')">重出</button>
+        <a href="${esc(j.videoUrl)}" target="_blank" rel="noreferrer" style="font-size:11.5px">打开</a>
+        <span class="tag" style="font-size:10.5px">${esc(j.res || '')}</span>
+      </div>`;
+  }
+  if (j.status === 'failed') {
+    return `<span class="tag bad">失败</span>
+      ${j.msg ? `<div style="color:var(--bad);font-size:11px;margin-top:3px">${esc(j.msg)}</div>` : ''}
+      <div style="margin-top:5px"><button class="btn cost" style="padding:2px 8px;font-size:11px;margin:0" onclick="regen('${esc(no)}')">重出</button></div>`;
+  }
+  return `<span class="tag warn">${j.status === 'submitting' ? '提交中' : '生成中'}</span>
+    <div style="color:var(--mut);font-size:11px;margin-top:4px">跑完自动出现在这里</div>`;
+}
+
+function refreshJobCell(no) {
+  const el = document.getElementById('jc-' + no);
+  if (el) el.innerHTML = jobCell(jobOf(no), no);
+}
+
+/* 上游给的地址一天就失效，落一份到本地再播 */
+async function persistVideo(j) {
+  if (!j || !j.videoUrl || j.videoUrl.startsWith('/out_local/')) return;
+  const nm = 'shot_' + String(j.no).replace(/[^A-Za-z0-9]/g, '_') + '_' + Date.now();
+  try {
+    const r = await fetch('/api/video/save', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: j.videoUrl, name: nm })
+    });
+    const d = await r.json();
+    if (d.url) {
+      j.videoUrl = d.url;
+      j.saved = d.size || 0;
+      saveJobs(); refreshJobCell(j.no); renderJobs();
+    }
+  } catch (e) { /* 落盘失败就先播远程的，一天内有效 */ }
+}
+
+window.regen = no => {
+  const s = (SCENES || []).find(x => String(x.no) === String(no));
+  if (!s) return status($('#st3'), '这一镜不在当前分镜里');
+  const j = jobOf(no);
+  if (j && (j.status === 'running' || j.status === 'submitting')) return status($('#st3'), `${no} 还在跑，等它完再重出`);
+  if (j && j.status === 'done' && !confirm(`${no} 已经有一条了。重出会再花一次钱，旧的会被替换。确定？`)) return;
+  submitScenes([s]);
+};
+
+/* ---------- 手改提示词 ----------
+   自动拼的那版是底稿。她改过就存进 s.prompt，出片和送出片台都优先用这一版。
+   分镜字段再变，手改的不会跟着变——这是有意的，否则她刚写的那句会被覆盖掉。
+   另外存一份到本地（按镜号），刷新或者重拆同一场，改过的还能套回来。 */
+let PE_NO = null;
+
+/* 手改提示词也按剧本指纹分开存：换剧本各看各的 */
+function promptStoreKey() { try { return 'v4:prompts:' + (localStorage.getItem('v4:fid') || ''); } catch (e) { return 'v4:prompts'; } }
+
+function promptStore() {
+  try { return JSON.parse(localStorage.getItem(promptStoreKey()) || '{}'); } catch (e) { return {}; }
+}
+function putPromptStore(no, v) {
+  const st = promptStore();
+  if (v) st[no] = v; else delete st[no];
+  try { localStorage.setItem(promptStoreKey(), JSON.stringify(st)); } catch (e) {}
+}
+function applyPromptStore() {
+  const st = promptStore();
+  (SCENES || []).forEach(s => { if (st[s.no] && !s.prompt) s.prompt = st[s.no]; });
+}
+
+/* 把手改后的提示词按行拆回字段：改了哪块，就显示在表格对应的列里 */
+function promptFields(p) {
+  const out = { hua: [], taici: [] };
+  String(p || '').split('\n').forEach(l => {
+    const t = l.trim();
+    if (/^画面：/.test(t) || /^不要出现：/.test(t)) out.hua.push(t);
+    else if (/^台词（画内）/.test(t) || /^画外音/.test(t) || /^环境音：/.test(t)) out.taici.push(t);
+  });
+  return out;
+}
+
+window.editPrompt = no => {
+  const s = (SCENES || []).find(x => String(x.no) === String(no));
+  if (!s) return;
+  PE_NO = String(no);
+  const mine = !!(s.prompt && String(s.prompt).trim());
+  $('#pmTitle').textContent = `调整 ${s.no} 的提示词`;
+  $('#pmSub').innerHTML = `${esc(s.scale || '')}｜${esc(s.dur)} 秒｜${s.kf ? '已有首帧' : '没有首帧（出片时用角色形象图，或纯文字）'}`
+    + (mine ? '　<span class="tag warn">这一镜是你改过的</span>' : '　<span class="tag">下面是自动拼的底稿</span>')
+    + '<br>随便改哪一句。保存之后，出片、送出片台都用你这一版。分镜字段再变，你改的字不会跟着变；想重来就点「恢复自动拼」。';
+  $('#pmText').value = shotPromptOf(s);
+  $('#pmSt').textContent = '';
+  $('#pModal').classList.add('on');
+  setTimeout(() => { const t = $('#pmText'); t.focus(); t.setSelectionRange(0, 0); }, 60);
+};
+
+window.closePM = () => { $('#pModal').classList.remove('on'); PE_NO = null; };
+
+$('#pmClose').onclick = () => closePM();
+$('#pModal').addEventListener('click', e => { if (e.target.id === 'pModal') closePM(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pModal').classList.contains('on')) closePM(); });
+
+$('#pmSave').onclick = () => {
+  const s = (SCENES || []).find(x => String(x.no) === String(PE_NO));
+  if (!s) return closePM();
+  const v = $('#pmText').value.trim();
+  if (!v) return $('#pmSt').textContent = '空的不能保存；想回到自动拼就点「恢复自动拼」';
+  const auto = buildShotPrompt(s).trim();
+  if (v === auto) { delete s.prompt; putPromptStore(s.no, ''); }
+  else { s.prompt = v; putPromptStore(s.no, v); }
+  renderScenes();
+  $('#pmSt').textContent = v === auto ? '跟自动拼一样，按自动处理了' : '已保存，出片会用这一版——表格里「提示词已改」那行直接显示你新加的句子';
+};
+
+$('#pmReset').onclick = () => {
+  const s = (SCENES || []).find(x => String(x.no) === String(PE_NO));
+  if (!s) return closePM();
+  delete s.prompt;
+  putPromptStore(s.no, '');
+  $('#pmText').value = buildShotPrompt(s);
+  renderScenes();
+  $('#pmSt').textContent = '已恢复自动拼。关掉也生效，不用再点保存。';
+};
+
+$('#pmCopy').onclick = async () => {
+  const ok = await copyText($('#pmText').value);
+  if (ok) { $('#pmSt').textContent = '已复制'; return; }
+  $('#pmText').select();
+  $('#pmSt').textContent = '没拿到剪贴板权限，已经全选，按 Ctrl+C';
+};
+
+async function submitOne(s) {
+  const no = String(s.no);
+  const prev = jobOf(no);
+  if (prev && (prev.status === 'running' || prev.status === 'submitting')) return 'skipped';
+  JOBS = JOBS.filter(j => String(j.no) !== no);
+  JOBS.unshift({ no, status: 'submitting', res: GSET.res, dur: Math.min(10, Math.max(2, Number(s.dur) || 5)) });
+  saveJobs(); renderJobs(); updateJobTags();
+  const job = jobOf(no);
+  try {
+    const prompt = shotPromptOf(s);
+    const imgs = await shotImages(s);
+    const m = gModel();
+    const r = await fetch('/api/video', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt, imageUrls: imgs,
+        duration: Math.min(10, Math.max(2, Number(s.dur) || 5)),
+        model: m ? m.id : undefined,
+        resolution: GSET.res
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    Object.assign(job, { status: 'running', taskId: d.taskId, model: m ? m.label : '', prompt, hasFirst: !!imgs.length });
+  } catch (e) {
+    Object.assign(job, { status: 'failed', msg: String(e.message || e) });
+  }
+  saveJobs(); renderJobs(); updateJobTags();
+  return 'ok';
+}
+
+async function submitScenes(list) {
+  if (!list.length) return status($('#st3'), '先勾几镜');
+  const e = estFor(list);
+  const g = gateCheck();
+  const picks = new Set(list.map(s => String(s.no)));
+  const bad = (g.rows || []).filter(r => picks.has(String(r.no)) && r.issues.length);
+  if (list.length > 1) {
+    const okd = confirm(`要提交 ${list.length} 镜，按 ${e ? e.m.label : '默认档'}／${GSET.res} 约 ${e ? e.total.toLocaleString() : '?'} tokens。\n`
+      + (bad.length ? `其中 ${bad.length} 镜还没过开工检查（${bad.map(b => b.no).join('、')}），照样会提交。\n` : '')
+      + '提交后不能撤回，钱就花了。确定？');
+    if (!okd) return;
+  }
+  status($('#st3'), `提交 ${list.length} 镜…`);
+  let ok = 0, fail = 0, skip = 0;
+  for (const s of list) {
+    const r = await submitOne(s);
+    if (r === 'skipped') skip++;
+    else if (jobOf(s.no) && jobOf(s.no).status !== 'failed') ok++;
+    else fail++;
+    await sleep(300);                         // 别把上游打爆
+  }
+  status($('#st3'), `提交完成：${ok} 镜在生成`
+    + (skip ? `，${skip} 镜已在跑，没重复提交` : '')
+    + (fail ? `，${fail} 镜失败，看下面的出片任务` : '')
+    + '。跑完在下面直接播。');
+}
+
+/* 开工检查不过就先拦：钱在检查之后，不倒过来。
+   第一次点拦下并写清原因；再点同一样按钮会弹确认框，白纸黑字认了才放行 */
+let GATE_FORCE = false;
+function gateIntercept(list) {
+  const g = gateCheck();
+  const picks = new Set(list.map(s => String(s.no)));
+  const bad = (g.rows || []).filter(r => picks.has(String(r.no)) && r.issues.length);
+  if (!bad.length) { GATE_FORCE = false; return true; }
+  if (!GATE_FORCE) {
+    GATE_FORCE = true;
+    status($('#st3'), `拦下了：${bad.length} 镜还没过开工检查（${bad.map(b => b.no).join('、')}）——${bad[0].issues.join('；')}。先回上一步把资产立好、锁上。`);
+    return false;
+  }
+  GATE_FORCE = false;
+  if (!confirm(`有 ${bad.length} 镜没过开工检查（${bad.map(b => b.no).join('、')}），大概率出废片，提交后不能撤回、钱就花了。真的要强行提交？`)) return false;
+  return true;
+}
+window.genOne = no => {
+  const s = (SCENES || []).find(x => String(x.no) === String(no));
+  if (!s || !gateIntercept([s])) return;
+  submitScenes([s]);
+};
+window.genPick = () => {
+  const list = (SCENES || []).filter(s => PICK.has(String(s.no)));
+  if (!gateIntercept(list)) return;
+  submitScenes(list);
+};
+window.genAll = () => {
+  if (!gateIntercept(SCENES || [])) return;
+  submitScenes(SCENES || []);
+};
+window.delJob = no => {
+  JOBS = JOBS.filter(j => String(j.no) !== String(no));
+  saveJobs(); renderJobs(); updateJobTags();
+};
+
+function renderJobs() {
+  const box = $('#jobBoard');
+  if (!box) return;
+  if (!JOBS.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<h4 style="margin:18px 0 4px">出片任务（${JOBS.length}）　<span style="font-size:12px;color:var(--mut);font-weight:400">关掉页面也会接着跑，回来还在</span></h4>`
+    + `<div class="grid">` + JOBS.map(j => `
+      <div class="asset">
+        <div class="nm"><span>${esc(j.no)}</span>${jobTagOf(j)}</div>
+        ${j.status === 'done' && j.videoUrl
+          ? `<video src="${esc(j.videoUrl)}" controls playsinline style="width:100%;border-radius:8px"></video>`
+          : `<div style="height:96px;display:flex;align-items:center;justify-content:center;background:#FBFAF7;border-radius:8px"><span class="tag ${j.status === 'failed' ? 'bad' : 'warn'}">${j.status === 'failed' ? '失败' : '排队/生成中'}</span></div>`}
+        <div class="ds" style="font-size:11.5px">${esc(j.model || '默认档')}｜${esc(j.res || '')}｜${esc(j.dur)} 秒${j.hasFirst === false ? '｜纯文字（无首帧）' : ''}</div>
+        ${j.msg ? `<div class="tag bad" style="margin-top:4px;font-size:11px">${esc(j.msg)}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap">
+          ${j.status === 'done' && j.videoUrl ? `<a href="${esc(j.videoUrl)}" target="_blank" rel="noreferrer" style="font-size:12px">打开原片</a>` : ''}
+          ${j.status !== 'running' && j.status !== 'submitting' ? `<button class="btn ghost" style="padding:2px 8px;font-size:11px;margin:0" onclick="delJob('${esc(j.no)}')">删掉</button>` : ''}
+        </div>
+      </div>`).join('') + '</div>';
+}
+
+/* 旧版按镜号存的存档不认剧本，一次性清掉，防串戏 */
+try { localStorage.removeItem('v4:jobs'); localStorage.removeItem('v4:prompts'); } catch (e) {}
+loadJobs();
+/* 上次没落盘完的（比如中途关了页面），进来补一次 */
+setTimeout(() => {
+  JOBS.filter(j => j.status === 'done' && /^https?:/i.test(j.videoUrl || '')).forEach(j => persistVideo(j));
+}, 1500);
+fetch('/api/video/models').then(r => r.json()).then(d => {
+  VMODELS = d.models || [];
+  VDEFAULT = d.defaultId || '';
+  VBASE = (d.base && d.base.tokens5s) || 108900;
+  if (SCENES) renderScenes();
+}).catch(() => {});
+
+/* 轮询：只刷状态标签和任务卡，不重建整张表，勾选不会丢。空镜出片也挂在这个钟上 */
+setInterval(async () => {
+  const run = JOBS.filter(j => j.status === 'running' && j.taskId)
+    .concat((BJSHOTS || []).filter(b => b.job && b.job.status === 'running' && b.job.taskId).map(b => b.job));
+  if (!run.length) return;
+  let changed = false, bjDone = false;
+  for (const j of run) {
+    try {
+      const d = await (await fetch('/api/video/' + encodeURIComponent(j.taskId))).json();
+      if (d.status === 'succeeded' || d.status === 'success') {
+        j.status = 'done'; j.videoUrl = d.videoUrl; changed = true;
+        if (j.__bj) { bjDone = true; }
+        else { saveJobs(); refreshJobCell(j.no); persistVideo(j); }   // 换成本地地址，过期也不怕
+      } else if (d.status === 'failed' || d.status === 'error') {
+        j.status = 'failed'; j.msg = '上游生成失败，多半是提示词已经很难再拆，换个说法重出'; changed = true;
+        if (j.__bj) bjDone = true; else { saveJobs(); refreshJobCell(j.no); }
+      }
+    } catch (e) { /* 下一轮再试 */ }
+  }
+  if (bjDone) (BJSHOTS || []).forEach(b => { if (b.job && b.job.status === 'done') persistBJJob(b); });
+  if (changed) { if (bjDone) renderBJFull(); saveJobs(); renderJobs(); updateJobTags(); }
+}, 6000);
+
+/* ---------- 送片队列：分镜 → 出片台 ----------
+   只走 localStorage，不联网。出片台那边按队列顺序取，取走就从队列里划掉。 */function readQueue() {
+  try { return JSON.parse(localStorage.getItem('v4:queue') || '[]'); } catch (e) { return []; }
+}
+function writeQueue(q) { localStorage.setItem('v4:queue', JSON.stringify(q)); }
+function queueCount() { return readQueue().length; }
+
+window.sendToGen = no => {
+  const s = (SCENES || []).find(x => String(x.no) === String(no));
+  if (!s) return;
+  const q = readQueue();
+  const item = { no: s.no, dur: Math.min(10, Math.max(2, Number(s.dur) || 5)), prompt: shotPromptOf(s), at: Date.now() };
+  const i = q.findIndex(x => String(x.no) === String(s.no));
+  if (i >= 0) q[i] = item; else q.push(item);
+  writeQueue(q);
+  renderScenes();
+  status($('#st3'), `${s.no} 已送出片台，队列里 ${q.length} 镜。去出片台点「取一镜」就带过去了。`);
+};
+
+window.sendAllToGen = () => {
+  if (!SCENES || !SCENES.length) return status($('#st3'), '还没有分镜');
+  const q = SCENES.map(s => ({
+    no: s.no, dur: Math.min(10, Math.max(2, Number(s.dur) || 5)), prompt: shotPromptOf(s), at: Date.now()
+  }));
+  writeQueue(q);
+  renderScenes();
+  status($('#st3'), `整场 ${q.length} 镜都送出片台了。出片台按顺序一镜一镜取，取完自动划掉。`);
+};
+
+window.clearQueue = () => {
+  writeQueue([]);
+  renderScenes();
+  status($('#st3'), '送片队列清空了');
+};
+
+$('#btnSplit').onclick = async () => {
+  const t = $('#script1').value.trim() || $('#script0').value.trim();
+  if (!t) return status($('#st3'), '先贴剧本');
+  /* 出片任务与手改提示词按剧本指纹分开存；每次拆镜＝新一轮，上一轮的成片记录清场 */
+  const fid = hash(t);
+  if (localStorage.getItem('v4:fid') !== fid) {
+    PICK.clear();
+    localStorage.setItem('v4:fid', fid);
+  }
+  loadJobs();
+  JOBS = JOBS.filter(j => j.status === 'running' || j.status === 'submitting');
+  saveJobs();
+  const head = t.replace(/\s+/g, ' ').slice(0, 16);
+  status($('#st3'), (ASSETS ? '' : '提醒：这一轮还没有资产清单（刷新后资产会清空），镜会挂不上资产，开工检查会拦下来。')
+    + `拆镜中…（用的是开头为「${head}」的剧本）`);
+  try {
+    const txt = await chat(splitRules(), t + assetHint(), 0.25);
+    const d = parseJSON(txt);
+    SCENES = d.scenes || [];
+    applyPromptStore();                       // 这几镜之前手改过的，套回来
+    renderScenes();
+    const feedBody = SCENES.map(s => {
+      const head = `【${s.no}】${s.dur}秒｜${s.scale}｜${s.view || '平视'}｜${s.move || '固定机位'}`
+        + (s.focal || s.light ? `｜${[s.focal, s.light].filter(Boolean).join('｜')}` : '');
+      const tail = [
+        `画面：${s.must}`,
+        `禁止：${s.mustnt}`,
+        `台词：${s.lines}`,
+        `音效：${s.sfx}`,
+        voiceLine(s.asset),
+        s.anchor ? `锚点：${s.anchor}` : '',
+        s.note ? `注意：${s.note}` : '',
+        (s.asset || []).length ? '引用：' + s.asset.map(a => '@' + a).join(' ') : '',
+        '（全程禁止 BGM 与字幕）'
+      ].filter(Boolean).join('\n');
+      return head + '\n' + tail;
+    }).join('\n\n');
+    FEED = $('#optFeed').checked ? ('【画风】' + styleLabel() + '（关键帧已按此风格生成，视频沿用）\n\n' + feedBody) : null;
+    renderOutputs();
+    const g = gateCheck();
+    status($('#st3'), `拆出 ${SCENES.length} 镜，最长 ${Math.max(...SCENES.map(s => Number(s.dur) || 0))} 秒`
+      + (g.problem ? `｜${g.problem} 镜还不能开工，看下面的开工检查` : '｜全部可开工'));
+    if ($('#optBJ').checked) runBJ();
+  } catch (e) { status($('#st3'), '出错：' + e.message); }
+};
+
+/* ---------- 产出物 ---------- */
+const SYS_BJ = `你是编导的备用镜头规划师。目标是补上“这片子还缺的空镜”，不是给一份通用清单。只输出 JSON。
+依据按顺序看，别只看剧本：
+1. 剧本全文——故事发生在哪、什么时辰、什么天气、什么声音。
+2. 已有分镜（若给出）——这些镜已经拍过的景别与内容，空镜不许与它们重复，也不许只是同一画面换个角度。
+3. 已有资产（若给出）——空镜里出现的场景、道具只能从这些名字里选；不许新造一个片子外的院子或一件片子外的东西。
+4. 情绪曲线（若给出）——平缓或掉下来的位置优先补缓冲镜；峰值位置不加空镜，让正片自己顶住。
+硬规则：
+- 只给空镜，或人物背影/虚化/局部，不出正脸特写，不抢正片。
+- 每条标明补的是哪一类：环境交代 / 时间过渡 / 情绪缓冲 / 转场。同一类不超过三条。
+- visual 要具体可见、能直接当出图提示词：写清光从哪来、画面里有什么物、什么在动。
+- audio 只写环境音与拟音，不写音乐。
+- use 指到具体镜号或场次，写清插在哪一镜之前或之后。
+- 8-12 条，宁少勿滥。宁可少给一条，不要凑数。
+输出：{"shots":[{"name":"4-8字","visual":"","audio":"","dur":4,"use":"插在 1-3 之后","kind":"时间过渡","why":"一句话说清这片子为什么需要它"}]}`;
+
+async function runBJ() {
+  const t = $('#script1').value.trim() || $('#script0').value.trim();
+  try {
+    const txt = await chat(SYS_BJ, t + bjContext(), 0.3);
+    BJSHOTS = parseJSON(txt).shots || [];
+    BJ_BASIS = '剧本 ＋ 分镜 ＋ 资产' + (LAST_SCORE && LAST_SCORE.curve ? ' ＋ 情绪曲线' : '');
+    renderOutputs();
+    renderBJFull();
+  } catch (e) { /* 备用镜头失败不阻塞主流程 */ }
+}
+
+function renderOutputs() {
+  const feed = FEED ? `<div class="card"><h4>投喂版　<span style="font-size:12px;color:var(--mut);font-weight:400">整场戏的逐镜稿：每镜的时长、景别、画面、台词、音效排成一块，可以整段贴给视频模型，也可以给剪辑对照用</span></h4><pre class="copy" id="feedBox">${esc(FEED)}</pre></div>` : '';
+  const bj = BJSHOTS && BJSHOTS.length ? `<div class="card"><h4>备用镜头（${BJSHOTS.length} 条）</h4>
+    <table><tr><th style="width:80px">镜名</th><th>画面</th><th style="width:150px">环境音</th><th style="width:44px">秒</th><th style="width:150px">插入位置</th></tr>
+    ${BJSHOTS.map(b => `<tr><td>${esc(b.name)}</td><td>${esc(b.visual)}</td><td>${esc(b.audio)}</td><td>${esc(b.dur)}</td><td>${esc(b.use)}</td></tr>`).join('')}</table></div>` : '';
+  const kf = '<div id="kfBox"></div>';
+  $('#out4').innerHTML = feed + bj + kf;
+}
+
+async function keyframes() {
+  if (!SCENES) return;
+  const box = $('#kfBox');
+  box.innerHTML = '<div class="card"><h4>关键帧</h4><div id="kfGrid" class="grid"></div><div class="status" id="kfSt"></div></div>';
+  const grid = $('#kfGrid');
+  for (const s of SCENES) {
+    const cell = document.createElement('div');
+    cell.className = 'asset';
+    cell.innerHTML = `<div class="nm">${esc(s.no)} · ${esc(s.scale)}</div><div class="ds">${esc(s.must)}</div><div class="tag">排队中</div>`;
+    grid.appendChild(cell);
+    try {
+      const url = await genImage(`${assetDesc(s.asset)}${s.must}。只表现这一瞬间的静态画面，${s.view || '平视'}视角，${s.move || '固定机位'}。${styleSuffix()}，无文字无水印。`);
+      s.kf = url;                               // 存下来，出片时当首帧用
+      cell.innerHTML = `<div class="nm">${esc(s.no)} · ${esc(s.scale)}</div><img src="${url}" alt="" style="cursor:zoom-in" title="点开看大图" onclick="viewImg(this.src)"><div class="ds">${esc(s.must)}</div><div class="tag">已存为这一镜的首帧</div>`;
+    } catch (e) {
+      cell.innerHTML += `<div class="tag bad">失败：${esc(e.message)}</div>`;
+    }
+  }
+  $('#kfSt').textContent = ASSETS ? '关键帧完成。已按资产描述统一人物与场景。' : '关键帧完成。回上一步立资产，下一轮形象会更稳。';
+}
+
+$('#btnKF').onclick = keyframes;
+
+$('#btnCopy').onclick = async () => {
+  if (!FEED) return status($('#st4'), '还没有投喂版');
+  const ok = await copyText(FEED);
+  status($('#st4'), ok ? '已复制投喂版' : '浏览器没给剪贴板权限（用局域网地址打开时常见），在上方投喂版文本框里手动全选复制');
+};
+$('#btnCopyBJ').onclick = async () => {
+  if (!BJSHOTS) return status($('#st4'), '还没有备用镜头');
+  const ok = await copyText(BJSHOTS.map(b => `${b.name}｜${b.dur}秒｜${b.visual}｜音效：${b.audio}｜插入：${b.use}`).join('\n'));
+  status($('#st4'), ok ? '已复制备用镜头清单' : '浏览器没给剪贴板权限，请手动选中文本复制');
+};
+/* 配音清单：把每一条台词抽出来，一行一个人一句话。
+   多镜分开生时，人声最稳的做法就是只留一个音源——这张表就是给那个音源用的。 */
+function parseLines(s) {
+  const out = [];
+  const push = raw => {
+    let tone = '', rest = String(raw).trim().replace(/^「/, '').replace(/」$/, '');
+    if (!rest || /^无$/.test(rest)) return;
+    /* 语气｜角色名：台词 与 角色名：台词 两种都认——拆镜输出有时不带书名号 */
+    const colon = rest.search(/[:：]/);
+    const bar = rest.indexOf('｜');
+    if (bar >= 0 && colon > bar) { tone = rest.slice(0, bar).trim(); rest = rest.slice(bar + 1).trim(); }
+    const k = rest.search(/[:：]/);
+    if (k > 0) out.push({ tone, role: rest.slice(0, k).trim(), text: rest.slice(k + 1).trim() });
+  };
+  const quoted = String(s || '').match(/「([^」]*)」/g);
+  if (quoted) quoted.forEach(push);
+  else if (s && !/^无$/.test(String(s).trim())) {
+    String(s).split(/\n/).forEach(push);
+    if (!out.length) push(String(s));
+  }
+  return out;
+}
+
+$('#btnDub').onclick = () => {
+  if (!SCENES) return status($('#st4'), '还没有分镜');
+  const rows = [['镜号', '场次', '角色', '语气/画内外', '台词', '本镜时长(秒)', '音色关键词', '已录', '备注']];
+  let n = 0;
+  SCENES.forEach(s => {
+    parseLines(s.lines).forEach(l => {
+      const a = ASSETS ? allAssets().find(x => x.name === l.role) : null;
+      const outside = /画外|OS|VO/i.test(l.tone) ? '画外' : '画内';
+      rows.push([s.no, s.scene || s.no, l.role, (l.tone ? l.tone + '｜' : '') + outside, l.text, s.dur, voiceKey(a), '', '']);
+      n++;
+    });
+  });
+  if (n === 0) return status($('#st4'), '这份分镜里没有台词，不用配音清单');
+  const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = '配音清单.csv';
+  a.click();
+  status($('#st4'), `已导出 ${n} 条台词。音色一列：资产里填了就用填的，没填按小传里的年龄性别给个建议；确认好用哪个，回资产设定写进音色字段。`);
+};
+
+/* 音色关键词：填了就用填的；没填按角色描述里的年龄性别给个建议，配音时照着挑音色 */
+function voiceKey(a) {
+  if (!a) return '（角色不在资产里，音色待填）';
+  if (a.voice) return a.voice;
+  const d = a.desc || '';
+  const g = /女|母|妈|婆|奶|姨|姐|妹|嫂|妇/.test(d) ? '女声' : (/男|父|爸|爷|公|叔|伯|哥|弟|汉/.test(d) ? '男声' : '');
+  const age = /六十|七十|八十|九十|老年|年过/.test(d) ? '老年' : /四十|五十|中年/.test(d) ? '中年'
+    : /二十|三十|青年|年轻/.test(d) ? '青年' : /岁|孩|童|少年|少女/.test(d) ? '少年' : '';
+  const sug = [age, g].filter(Boolean).join('') + '，语速自然';
+  return (age || g ? sug : '音色待填') + (age || g ? '（建议，从描述推断）' : '');
+}
+
+$('#btnCsv').onclick = () => {
+  if (!SCENES) return status($('#st4'), '还没有分镜');
+  const head = ['镜号','场次','时长','景别','视角','运镜','焦距','光向','画面必须有','绝对不能有','台词','音效','连续性锚点','风险','Gen note','资产'];
+  const rows = SCENES.map(s => [s.no, s.scene || s.no, s.dur, s.scale, s.view, s.move, s.focal, s.light, s.must, s.mustnt, s.lines, s.sfx, s.anchor, s.risk, s.note, (s.asset || []).join('/')]);
+  const csv = '\uFEFF' + [head, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = '分镜表.csv';
+  a.click();
+  status($('#st4'), '已导出 CSV');
+};
+
+/* ---------- 备用镜头入口 ---------- */
+/* 备用镜头不是凭剧本瞎想：把分镜、资产、情绪曲线一起喂进去，它才知道“还缺什么”。
+   这也是它跟通用空镜清单的区别——依据越多，越少重复、越不跑题。 */
+function bjContext() {
+  let ctx = '';
+  if (SCENES && SCENES.length) {
+    ctx += '\n\n【已有分镜】共 ' + SCENES.length + ' 镜，空镜不许与它们重复：\n'
+      + SCENES.map(s => `${s.no}｜${s.scale || ''}｜${String(s.must || '').slice(0, 46)}`).join('\n');
+  }
+  if (ASSETS) {
+    const names = [...(ASSETS.characters || []), ...(ASSETS.scenes || []), ...(ASSETS.props || [])].map(a => a.name);
+    if (names.length) ctx += '\n\n【已有资产】' + names.join('、') + '。空镜里的场景与道具只能从这里选。';
+  }
+  if (LAST_SCORE && Array.isArray(LAST_SCORE.curve) && LAST_SCORE.curve.length) {
+    ctx += '\n\n【情绪曲线】' + LAST_SCORE.curve.map(p => `${p.at}%·${p.value}分${p.note ? '（' + p.note + '）' : ''}`).join('；')
+      + '。在平缓或掉下来的位置补缓冲镜。';
+  }
+  return ctx;
+}
+
+$('#btnBJ').onclick = async () => {
+  const t = $('#script3').value.trim() || $('#script1').value.trim() || $('#script0').value.trim();
+  if (!t) return status($('#stb'), '先贴剧本');
+  const ctx = bjContext();
+  const basis = [];
+  if (SCENES && SCENES.length) basis.push(`${SCENES.length} 镜分镜`);
+  if (ASSETS) basis.push('资产清单');
+  if (LAST_SCORE && LAST_SCORE.curve) basis.push('情绪曲线');
+  BJ_BASIS = '剧本' + (basis.length ? ' ＋ ' + basis.join(' ＋ ') : '（未拆镜、未打分，建议先跑前两步再生成）');
+  status($('#stb'), '生成中…（依据：' + BJ_BASIS + '）');
+  try {
+    const txt = await chat(SYS_BJ, t + ctx, 0.3);
+    BJSHOTS = parseJSON(txt).shots || [];
+    renderBJFull();
+    renderOutputs();
+    status($('#stb'), `${BJSHOTS.length} 条。逐条「出图」出首帧，看着对再「出片」生成视频；只想带走清单就点产出物里的「复制备用镜头」`);
+  } catch (e) { status($('#stb'), '出错：' + e.message); }
+};
+
+/* ---------- 备用镜头出图与出片：整条链在这个页里走完 ----------
+   先「出图」出空镜首帧（沿用资产与画风），再「出片」拿这张图当参考生成视频。
+   任务状态挂在每条空镜上，轮询和分镜出片共用一个钟。 */
+let BJ_BASIS = '';
+
+function renderBJFull() {
+  if (!BJSHOTS || !BJSHOTS.length) return;
+  const kindTag = k => /环境/.test(k) ? 'tag' : (/时间/.test(k) ? 'tag warn' : (/情绪/.test(k) ? 'tag warn' : 'tag'));
+  const rows = BJSHOTS.map((b, i) => {
+    const j = b.job;
+    const outCell = !j
+      ? `<button class="btn cost" style="padding:4px 10px;font-size:12px;margin:0" onclick="bjVideo(${i})" ${b.img ? '' : 'disabled'}>出片</button>${b.img ? '' : '<div style="color:var(--mut);font-size:11px;margin-top:3px">先出图当首帧</div>'}`
+      : j.status === 'done' && j.videoUrl
+        ? `<video src="${esc(j.videoUrl)}" controls playsinline style="width:170px;border-radius:8px;display:block;background:#111"></video>
+           <button class="btn cost" style="padding:3px 9px;font-size:11px;margin:4px 0 0" onclick="bjVideo(${i})">重出</button>`
+        : j.status === 'failed'
+          ? `<span class="tag bad">失败</span>${j.msg ? `<div style="color:var(--bad);font-size:11px;margin-top:3px">${esc(j.msg)}</div>` : ''}
+             <button class="btn cost" style="padding:3px 9px;font-size:11px;margin:4px 0 0" onclick="bjVideo(${i})">重出</button>`
+          : `<span class="tag warn">${j.status === 'submitting' ? '提交中' : '生成中'}</span><div style="color:var(--mut);font-size:11px;margin-top:3px">跑完自动出现在这里</div>`;
+    return `<tr>
+      <td>${esc(b.name)}<br><span class="${kindTag(b.kind || '')}" style="display:inline-block;margin-top:4px">${esc(b.kind || '—')}</span></td>
+      <td style="font-size:12.5px">${esc(b.visual)}</td>
+      <td style="font-size:12px;color:var(--mut)">${esc(b.audio)}</td>
+      <td>${esc(b.dur)}</td>
+      <td style="font-size:12px">${esc(b.use)}</td>
+      <td>${b.img
+        ? `<img src="${esc(b.img)}" style="width:130px;border-radius:6px;display:block;cursor:zoom-in" title="点开看大图" onclick="viewImg(this.src)">
+           <button class="btn ghost" style="padding:3px 9px;font-size:11px;margin:4px 0 0" onclick="bjImg(${i})">重出图</button>`
+        : `<button class="btn ghost cost" style="padding:4px 10px;font-size:12px;margin:0" onclick="bjImg(${i})">出图</button>`}</td>
+      <td>${outCell}${j && j.model ? `<div style="color:var(--mut);font-size:11px;margin-top:3px">${esc(j.model)}｜${esc(j.res || '')}｜${esc(j.dur || b.dur)} 秒</div>` : ''}</td>
+    </tr>`;
+  }).join('');
+  $('#outb').innerHTML = `<div class="card"><h4>备用镜头（${BJSHOTS.length} 条）</h4>
+    <div class="basis">依据：${esc(BJ_BASIS)}。先「出图」出空镜首帧，再「出片」生成视频——图和片都直接进剪辑当弹药。</div>
+    <div class="tbl-wrap"><table><tr><th style="width:92px">镜名</th><th>画面</th><th style="width:120px">环境音</th><th style="width:40px">秒</th><th style="width:130px">插入位置</th><th style="width:150px">首帧图</th><th style="width:200px">出片</th></tr>${rows}</table></div>
+    <div class="slidehint">表格宽，可以左右滑。</div></div>`;
+}
+
+window.bjImg = async i => {
+  const b = BJSHOTS[i];
+  if (!b) return;
+  status($('#stb'), `正在出空镜「${b.name}」（${styleLabel()}）…`);
+  try {
+    b.img = await genImage(`${b.visual}。空镜，画面里没有人，只表现这一处的环境与光。${styleSuffix()}，无文字无水印。`);
+    renderBJFull();
+    status($('#stb'), `「${b.name}」首帧出来了，看着对就点「出片」生成视频`);
+  } catch (e) { status($('#stb'), '出图失败：' + e.message); }
+};
+
+window.bjVideo = async i => {
+  const b = BJSHOTS[i];
+  if (!b) return;
+  if (!b.img) return status($('#stb'), '先点「出图」，拿这张图当首帧再出片，画面才稳');
+  if (b.job && (b.job.status === 'running' || b.job.status === 'submitting')) return status($('#stb'), `「${b.name}」还在跑，等它完`);
+  if (b.job && b.job.status === 'done' && !confirm(`「${b.name}」已经有一条了。重出会再花一次钱，旧的会被替换。确定？`)) return;
+  const m = gModel();
+  const dur = Math.min(10, Math.max(2, Number(b.dur) || 4));
+  b.job = { __bj: true, status: 'submitting', res: GSET.res, dur };
+  renderBJFull();
+  status($('#stb'), `「${b.name}」提交中…`);
+  try {
+    let imgs = [];
+    if (/^https?:/i.test(b.img)) imgs = [b.img];
+    else if (/^data:image/i.test(b.img)) {
+      const r = await fetch('/api/clone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataUrl: b.img }) });
+      const d = await r.json();
+      if (d.url) imgs = [d.url];
+    }
+    const r = await fetch('/api/video', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: `${b.visual}。环境音：${b.audio || '环境本底声'}。画面平稳，无文字无字幕，全程无BGM。`,
+        imageUrls: imgs, duration: dur,
+        model: m ? m.id : undefined, resolution: GSET.res
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    Object.assign(b.job, { status: 'running', taskId: d.taskId, model: m ? m.label : '' });
+    status($('#stb'), `「${b.name}」在生成，跑完自动出现在这格里`);
+  } catch (e) {
+    Object.assign(b.job, { status: 'failed', msg: String(e.message || e) });
+    status($('#stb'), '出片失败：' + (e.message || e));
+  }
+  renderBJFull();
+};
+
+/* 空镜成片也落一份本地，上游地址一天就失效 */
+async function persistBJJob(b) {
+  const j = b.job;
+  if (!j || !j.videoUrl || j.videoUrl.startsWith('/out_local/')) return;
+  try {
+    const r = await fetch('/api/video/save', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: j.videoUrl, name: 'bj_' + String(b.name).replace(/[^A-Za-z0-9]/g, '_') + '_' + Date.now() })
+    });
+    const d = await r.json();
+    if (d.url) { j.videoUrl = d.url; renderBJFull(); }
+  } catch (e) { /* 落盘失败就先播远程的 */ }
+}
+
+/* ---------- 设置 ---------- */
+initStyle();
+
+/* 格式说明页「用这份示例试一遍」带过来的剧本 */
+(function () {
+  try {
+    const s = localStorage.getItem('v4:sample');
+    if (!s) return;
+    localStorage.removeItem('v4:sample');
+    const a = document.getElementById('script0');
+    const b = document.getElementById('script1');
+    if (a) a.value = s;
+    if (b) b.value = s;
+    status($('#st0'), '已填入格式说明里的示例剧本，点「① 格式体检」看结果');
+  } catch (e) {}
+})();
+
+$('#btnHealth').onclick = async () => {
+  try {
+    const r = await fetch('/api/health');
+    const d = await r.json();
+    status($('#stcfg'), `服务正常｜文本模型 ${d.model}｜出图模型 ${d.imageModel}｜服务端密钥 ${d.keys} 个`);
+  } catch (e) { status($('#stcfg'), '服务未响应：' + e.message); }
+};
+
+/* 拆镜规则编辑 */
+(function initRules() {
+  const box = $('#rulesBox');
+  if (!box) return;
+  box.value = splitRules();
+  $('#btnRuleSave').onclick = () => {
+    const v = box.value.trim();
+    if (!v || v === SYS_SPLIT.trim()) {
+      localStorage.removeItem('v4:splitRules');
+      status($('#stRule'), '已存为默认规则');
+    } else {
+      localStorage.setItem('v4:splitRules', v);
+      status($('#stRule'), '已保存，下次拆镜按这套走');
+    }
+  };
+  $('#btnRuleDefault').onclick = () => {
+    localStorage.removeItem('v4:splitRules');
+    box.value = SYS_SPLIT;
+    status($('#stRule'), '已恢复默认的十二条');
+  };
+})();
+
+</script>
+
+</body>
+</html>

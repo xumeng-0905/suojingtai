@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锁镜台 · 使用说明书</title>
+<style>
+:root{
+  --bg:#F7F6F2; --card:#FFFFFF; --ink:#1F1E1C; --mut:#77736B; --line:#E2DFD6;
+  --acc:#1F5E4F; --acc2:#EAF1EE; --warn:#8A5A00; --warnbg:#FAEEDA; --bad:#A32D2D; --badbg:#FCEBEB;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:28px 20px 90px}
+h1{font-size:25px;margin:0 0 6px;font-weight:600;letter-spacing:.2px}
+h1 small{font-size:12.5px;color:var(--mut);font-weight:400;margin-left:8px}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:18px}
+a{color:var(--acc)}
+h2{font-size:18.5px;margin:40px 0 12px;font-weight:600;padding-left:11px;border-left:3px solid var(--acc)}
+h3{font-size:16px;margin:26px 0 9px;font-weight:600}
+h4{font-size:14.5px;margin:18px 0 6px;font-weight:600;color:#15443A}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;line-height:1.68}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:var(--acc2);font-weight:600;color:#15443A;font-size:12.5px}
+code{background:#EFEDE6;border-radius:4px;padding:1px 5px;font:13px "Consolas",monospace}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:20px;background:var(--acc2);color:var(--acc);font-weight:600}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12.5px;text-decoration:none;color:var(--ink)}
+.toc a:hover{border-color:var(--acc);color:var(--acc)}
+.tip{background:var(--acc2);border-left:3px solid var(--acc);border-radius:8px;padding:10px 14px;font-size:13px;margin:12px 0}
+.warnbox{background:var(--warnbg);border-left:3px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:13px;margin:12px 0}
+.badbox{background:var(--badbg);border-left:3px solid var(--bad);border-radius:8px;padding:10px 14px;font-size:13px;margin:12px 0}
+.muted{color:var(--mut);font-size:12.5px}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps>li{counter-increment:s;position:relative;padding-left:38px;margin:14px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:#fff;padding:1px 7px;font-size:12.5px}
+.hr{height:1px;background:var(--line);margin:34px 0}
+.q{font-weight:600;margin-top:18px}
+.q::before{content:"Q　";color:var(--acc)}
+.a::before{content:"A　";color:var(--mut);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>锁镜台 <small>使用说明书 · v4</small></h1>
+  <div class="sub">一台给编导用的 AI 分镜台。把一句话的想法，做完到能直接出片的镜头表，再把片子收回同一张表里。</div>
+
+  <div class="toc">
+    <a href="#what">它是什么</a>
+    <a href="#start">装与启动</a>
+    <a href="#ui">界面怎么读</a>
+    <a href="#flow">完整走一遍</a>
+    <a href="#traps">八个坑</a>
+    <a href="#faq">常见问题</a>
+    <a href="#no">它不做什么</a>
+    <a href="#cost">成本与依赖</a>
+    <a href="format.html">标准格式说明 →</a>
+    <a href="index.html">回工作台 →</a>
+  </div>
+
+  <h2 id="what">一、它是什么</h2>
+  <p>一句话：<b>它把「脑子里的一场戏」变成「能直接喂给视频模型的一排镜头」，然后在这些镜头里把片子出完。</b></p>
+  <p>大多数 AI 出片的流程是散的：剧本文本一个文件，人物形象另一个文件，分镜再一个表，出片在一个网页，片子下载到某个文件夹，最后自己都不知道第几镜是哪一版。锁镜台把这条线收进一个本地网页里，中间每一步都有痕迹。</p>
+  <p>它替你做的三件事：</p>
+  <div class="card">
+    <h4>1 · 先判断这戏值不值得拍</h4>
+    <p class="muted">格式体检十一项加八维打分，全部是本地规则和一次模型调用，先告诉你这稿的问题在哪，别把力气花在还不成立的本子上。</p>
+  </div>
+  <div class="card">
+    <h4>2 · 把本子拆成能用的镜头</h4>
+    <p class="muted">每一镜十五个字段：景别、视角、运镜、焦距、光向、画面必须有、绝对不能有、台词、音效、连续性锚点、风险、Gen note……每个字段都在回答一个具体问题，不是凑数。拆完先过一遍开工检查，不合格的当场点出来。</p>
+  </div>
+  <div class="card">
+    <h4>3 · 从镜头直接出片，就地看、就地重出</h4>
+    <p class="muted">不用切网页、不用手动拼提示词。每一镜的提示词自动拼好、可以自己改；点一下出片，出来的片子就长在同一张表里，不满意点重出。</p>
+  </div>
+
+  <h2 id="start">二、装与启动</h2>
+  <ol class="steps">
+    <li><b>双击「启动锁镜台.bat」。</b>会弹出一个黑窗口，那是服务在本机跑着。窗口一关，网页就打不开了——这是最常见的一句抱怨，记住这一点就行。</li>
+    <li><b>浏览器打开 <code>http://localhost:3000</code>。</b>建议固定在标签页里，别每次重新找。</li>
+    <li>黑窗口里如果报密钥错了，说明 <code>.env</code> 里的密钥过期或额度用完，换一把再重启。</li>
+  </ol>
+  <p class="muted">密钥只放在服务端的 <code>.env</code> 里，网页上抓不到。所有请求都从本机转发出去，素材和你改的内容都留在本机。</p>
+
+  <h2 id="ui">三、界面怎么读</h2>
+  <h3>四个入口</h3>
+  <table>
+    <tr><th style="width:120px">入口</th><th>干什么用</th></tr>
+    <tr><td>① 剧本体检与打分</td><td>判断这稿值不值得拆。体检不花钱，打分要一次调用。</td></tr>
+    <tr><td>② 分镜工作台</td><td>主线。资产 → 拆镜 → 提示词 → 出片，全在这里。</td></tr>
+    <tr><td>③ 备用镜头</td><td>按剧本补空镜：每条可出图当首帧、直接出片，给剪辑备弹药。</td></tr>
+    <tr><td>⚙ 设置</td><td>拆镜规则可以整套换成你自己的尺。</td></tr>
+  </table>
+
+  <h3>按钮的颜色是有意思的</h3>
+  <table>
+    <tr><th style="width:110px">颜色</th><th>意思</th></tr>
+    <tr><td><span class="tag">绿色</span></td><td>本地规则，不花一分钱。放心点。</td></tr>
+    <tr><td><span class="tag warn">琥珀色</span></td><td>要调模型，按次计费。点之前心里有数。</td></tr>
+    <tr><td>描边</td><td>次要动作、查看、复制这一类。</td></tr>
+  </table>
+  <p class="muted">这个约定是有用的：想试什么都行，先看按钮颜色就知道会不会花钱。</p>
+
+  <h2 id="flow">四、完整走一遍</h2>
+  <p>拿一场戏举例，从零到有片子，一共六步。每一屏底部都有「下一步」，不用自己找。</p>
+
+  <h3>第 1 步 · 先判断这戏值不值得拍</h3>
+  <p>手里只有大白话或散稿也行：先点「<b>✦ 转标准格式</b>」，它把素材排成标准格式（剧名、简介、人物小传、场次编号、△画面、台词带情绪），不加戏、不改结局，缺什么按上下文克制补齐。原文会自动备份，转坏了随时能回去。</p>
+  <p>稿子已经是标准格式的就跳过这步，直接贴进输入框（格式见<a href="format.html">标准格式说明</a>），点「① 格式体检」。十一项检查全是本地规则，秒出结果，缺哪一项会点到具体场次。</p>
+  <p>体检干净了，再点「② 打分」。它会先判题材，再按题材给八项分权重。每一项都必须引原文或场次作证据，找不到证据就写「无证据」——这是它和那种什么都夸好的打分器的区别。同一份本子打两遍，分数一样。</p>
+  <div class="tip">打分到六十分以下的稿子，别急着拆。先按它给的处方改一稿，比拆完再返工省得多。</div>
+
+  <h3>第 2 步 · 把人物钉死</h3>
+  <p>点「从剧本抽取资产清单」，角色、场景、道具一起穷举。它宁多勿漏，留不留由你决定。</p>
+  <p>逐项「生成形象」，看着对了就点<b>「锁定」</b>。锁定之后，这段文字和这张图都不再改，后面每一镜会逐字复制它。</p>
+  <div class="warnbox"><b>这一步是全流程最不能偷懒的地方。</b>跳过锁定直接拆镜，出来的每一镜都会重新演一遍「四十岁的皖南女人」，十镜里有三个长相是常事。开工检查会把没锁的资产拦下来，就是为了在这里挡住你。</div>
+  <p>角色卡上还有一个音色字段，写成「年龄 / 音高 / 沙哑度 / 口音 / 语速」。它跟着人物走，出片时自动带进提示词，不用每镜再抄。</p>
+
+  <h3>第 3 步 · 拆镜</h3>
+  <p>点「开始拆镜」。它按你的拆镜规则把剧本拆成镜头表，默认是十二条铁律，可以在设置里整套换成你自己的尺。</p>
+  <p>拆完先看最上面那张「开工检查」卡。它会把每一镜的问题列出来：没挂资产、名字对不上、资产没锁、时长越界、台词空着、禁止项不是唯一性句、风险标红没写会崩在哪、有台词却没写音色、台词比时长容不下的长……</p>
+  <p>有问题的镜不是不能出，是出了大概率要还债。建议先照着改一遍。</p>
+  <p>台词那一列会算给你看：这一镜多少字、这个秒数大概容得下多少字。超了不是错，是要你决定拆到下一镜还是延长这镜。</p>
+
+  <h3>第 4 步 · 改提示词（可选，但常需要）</h3>
+  <p>每行镜号下面有「提示词」。点开是这一镜自动拼好的整条内容：画面、禁止、谁在开口、台词、语气、音色、环境音、连续性锚点。哪一句都能改。</p>
+  <p>改完点「保存这一版」，这一镜出片就用你写的，表格里标一行「提示词已改」。想重来点「恢复自动拼」。</p>
+  <div class="tip"><b>改过之后，再动分镜的台词或画面，你手写的那版不会被覆盖。</b>这是故意的——否则你刚斟酌好的句子会被一次改台词悄悄冲掉。代价是它不跟着更新，所以分镜改得大了，记得点恢复自动拼重来一遍。</div>
+
+  <h3>第 5 步 · 出片</h3>
+  <p>表头那一行选模型和分辨率，下面会实时算出这批大约多少 tokens。</p>
+  <table>
+    <tr><th style="width:100px">做法</th><th>什么时候用</th></tr>
+    <tr><td>每行「出片」</td><td>就出这一镜，试水。</td></tr>
+    <tr><td>勾几镜「生成选中」</td><td>这一场挑着出。</td></tr>
+    <tr><td>「一键生成全部」</td><td>整场铺开。会先弹一次确认，把总价和「有几镜没过开工检查」一起说清。</td></tr>
+  </table>
+  <p>出片用哪张图，按顺序找：有这一镜的首帧就用首帧（最稳）；没有就把在场角色的形象图当参考；两样都没有才纯文字生成，任务卡上会标「纯文字（无首帧）」，那种不能当真。</p>
+  <p>所以正确的顺序是：<b>立资产并锁定 → 逐镜出关键帧 → 出片</b>。跳过前两步也能跑，但出来的东西不该拿去成片。</p>
+
+  <h3>第 6 步 · 看片、重出</h3>
+  <p>片子出在表格最右那一列，跑完自己变成播放器，就地播。<span class="muted">（屏幕窄的时候表格可以左右滑，出片那一列在最右边。）</span>不满意点旁边的「重出」——重出用的是当时最新的提示词，所以你要是先把提示词改了再重出，带的是新版本。</p>
+  <p>已经有一条的会先问你一次，因为重出再花一次钱、旧的会被替换。</p>
+  <p class="muted">片子会自动下载一份到本机的 <code>素材/_gen_out/</code>。上游给的地址一天就失效，播的是本地那份，隔天回来还在。</p>
+
+  <h3>旁路 · 备用镜头</h3>
+  <p>点「③ 备用镜头」，它按四条依据给你 8-12 条空镜：剧本、已有分镜（不许重复）、已有资产（只能用锁定的场景道具）、情绪曲线（平缓段补缓冲）。每条都标清补的是哪一类、为什么这片子需要它。</p>
+  <p>清单不是终点。每条空镜都能「出图」出首帧（沿用你在第 1 步选的画风），看着对再「出片」生成视频——图和片都直接进剪辑当弹药，不用再绕回出片台。点任何一张图可以放大看细节。</p>
+
+  <h2 id="traps">五、八个坑</h2>
+  <p>这些都是真踩过的，不是预防性提醒。</p>
+
+  <table>
+    <tr><th style="width:180px">坑</th><th>怎么发生的</th><th style="width:200px">怎么办</th></tr>
+    <tr>
+      <td>资产没锁就拆镜</td>
+      <td>每镜独立采样，同一句人物描述被重新演十次，脸就变了。</td>
+      <td>拆镜前把所有资产锁一遍，界面上有「有图的全部锁定」。</td>
+    </tr>
+    <tr>
+      <td>台词比时长长</td>
+      <td>按每秒三个半字算，六秒的镜说二十一个字就到头了。多出来的字会赶。</td>
+      <td>看台词那一列的字数提示，拆到下一镜或延长到十秒。</td>
+    </tr>
+    <tr>
+      <td>首帧挑了一张张着嘴的</td>
+      <td>模型会顺着这张嘴一直演下去，出来像在哭喊。</td>
+      <td>台词镜优先挑嘴闭着的那一帧当首帧。</td>
+    </tr>
+    <tr>
+      <td>拿 480p 当定稿</td>
+      <td>480p 出来是 864×496，只够看构图和口型。</td>
+      <td>480p 只用来试镜；定稿换 720p 重出。注意换档是重新生成，不是放大。</td>
+    </tr>
+    <tr>
+      <td>写了 1080p</td>
+      <td>这条通道不接，直接报错。</td>
+      <td>界面上根本不给这个选项，别去接口里手写。</td>
+    </tr>
+    <tr>
+      <td>隔天回来关键帧没了</td>
+      <td>关键帧是带签名的临时地址，一天失效，出片会提交失败。</td>
+      <td>看到「已有首帧」消失或提交报错，重新点一次「逐镜出关键帧」。</td>
+    </tr>
+    <tr>
+      <td>以为音色一定稳</td>
+      <td>音色只靠一段文字描述，能照着台词说，但像不像只能听。</td>
+      <td>要稳就人声只留一个来源：视频里不要人声，台词统一录、统一配。</td>
+    </tr>
+    <tr>
+      <td>改了分镜，提示词没变</td>
+      <td>手改过的提示词不会跟着分镜字段更新。</td>
+      <td>点「恢复自动拼」让它按最新分镜重拼一次。</td>
+    </tr>
+  </table>
+
+  <h2 id="faq">六、常见问题</h2>
+
+  <p class="q">网页打不开了</p>
+  <p class="a">黑窗口被关了。双击「启动锁镜台.bat」重新开，窗口留着别关。</p>
+
+  <p class="q">一键生成全部会不会一下子花很多钱</p>
+  <p class="a">点之前会弹确认，上面写着这批几镜、大约多少 tokens。工具报的是估算，不是账单——站点不按条给实扣数。要精确看余额，去站上的额度页。</p>
+
+  <p class="q">为什么报的是 tokens 不是钱</p>
+  <p class="a">站点只给模型倍率，不给每条的实扣。tokens 是能和你额度页对上的数，钱要看站上怎么折算。我不猜这个，猜错了你更麻烦。</p>
+
+  <p class="q">出来的片子第二天打不开了</p>
+  <p class="a">上游链接只有一天有效期。正常情况跑完会自动下载一份到 <code>素材/_gen_out/</code>，播的是本地那份。如果那天关页面太早没来得及存，就只能播一天。</p>
+
+  <p class="q">一镜出了好几版，怎么挑</p>
+  <p class="a">分镜表的批量只出一版，要多版去「出片台」——那里一次能提 1／2／4 版，跑完并排看。挑好了把提示词复制回来，或者直接在那边定稿。</p>
+
+  <p class="q">出片失败了怎么办</p>
+  <p class="a">先看失败原因。常见三种：关键帧过期（重出关键帧）、提示词太长或太绕（拆成两镜或删掉几句）、上游排队超时（直接重出）。别原样连点五次，那是烧钱。</p>
+
+  <p class="q">能不能换拆镜规则</p>
+  <p class="a">能，设置里整套替换，存本地。留空就回到默认那十二条。</p>
+
+  <p class="q">人物还是会在不同镜里长得不一样</p>
+  <p class="a">三条一起做会好很多：资产锁定、每镜都用关键帧当首帧、连续性锚点写一件具体物（比如她左手腕的银镯）。光靠一句「保持人物一致」是没用的。</p>
+
+  <p class="q">能不能直接在这剪片子</p>
+  <p class="a">不能，也不打算做。这里负责把镜头生出来、挑出能用的，剪辑交给剪映。</p>
+
+  <h2 id="no">七、它不做什么</h2>
+  <ul>
+    <li><b>不替你想拍什么。</b>它能把一个成立的本子拆得更好，不能把一个不成立的本子救回来。</li>
+    <li><b>不保证一次过。</b>AI 出片的成功率靠抽，工具能做的是把「注定要失败的那几次」提前拦掉。</li>
+    <li><b>不做剪辑、调色、配音。</b>这条线到「一条能用的镜头」为止。</li>
+    <li><b>不判断商用授权。</b>素材能不能商用、模型生成物归谁，得你自己看站点条款。</li>
+    <li><b>不联网存你的东西。</b>剧本、资产、提示词都在这台机器上。</li>
+  </ul>
+
+  <h2 id="cost">八、成本与依赖</h2>
+  <table>
+    <tr><th style="width:130px">项目</th><th>说明</th></tr>
+    <tr><td>运行环境</td><td>本机 Node.js，不需要联网装东西，不上云。</td></tr>
+    <tr><td>模型来源</td><td>一个中转站，文本、出图、出视频都走它，密钥在 <code>.env</code>。</td></tr>
+    <tr><td>会花钱的操作</td><td>打分、抽资产、拆镜、出关键帧、出片、出图。界面上都是琥珀色按钮。</td></tr>
+    <tr><td>不花钱的操作</td><td>格式体检、开工检查、改提示词、送片、看片、导出表格。</td></tr>
+    <tr><td>省钱的档</td><td>空镜、过渡镜、没人没手的镜头用最便宜那档；关键镜再用贵的。480p 用来试镜。</td></tr>
+  </table>
+
+  <div class="hr"></div>
+  <h3>写在最后</h3>
+  <p>这套东西的规则看起来又多又严，其实只针对三件事：<b>描述不清、参照不稳、没有回头路。</b></p>
+  <p>AI 出片失败，九成能归到这三样里。描述不清，模型就自己替你决定，出来的不是你想要的那条；参照不稳，每一镜都重新演一遍同一个东西，接起来就是两个人；没有回头路，钱花完了才发现这一镜根本不该这么拍。</p>
+  <p>所以每个字段、每条检查，都是往这三处补的。不是为了让你多填几个空，是为了让你在按下生成之前就知道哪一镜要还债。</p>
+  <p>规则可以改。设置里整套换掉，留空就回来。你拍得比我多，你的尺应该比我的准。</p>
+
+  <p class="muted" style="margin-top:26px">这份说明书对应 v4。格式细节看<a href="format.html">标准格式说明</a>；想直接上手，回<a href="index.html">工作台</a>贴一段剧本试试。</p>
+</div>
+</body>
+</html>

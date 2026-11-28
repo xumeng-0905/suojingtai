@@ -1,0 +1,27 @@
+{
+  "name": "suojingtai",
+  "version": "4.0.0",
+  "description": "锁镜台 · 编导的 AI 工作台 —— 先立资产，再拆镜头，把一版剧本变成能直接投给生成模型的镜头表",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai-video",
+    "storyboard",
+    "screenwriting",
+    "shot-list",
+    "prompt-engineering",
+    "chinese",
+    "director-tool"
+  ],
+  "author": "许萌",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

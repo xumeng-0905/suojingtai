@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.log
+
+# 出片落盘的视频（本机版运行时生成，别提交）
+_gen_out/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
